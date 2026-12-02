@@ -11,6 +11,9 @@ permissions:
   security-events: write
 
 env:
+  DOTNET_INSTALL_DIR: ${{ vars.CI_DOTNET_INSTALL_DIR || '/home/runner/.dotnet' }}
+  CI_POWERSHELL_VERSION: ${{ vars.CI_POWERSHELL_VERSION || '7.6.6' }}
+  CI_POWERSHELL_LINUX_X64_SHA256: ${{ vars.CI_POWERSHELL_LINUX_X64_SHA256 || 'ddbc4a2d113bbd46d283cfedcbcd117a70caefd7673f41f2b4e0000badf103bc' }}
   CI_REDIS_IMAGE: ${{ vars.CI_REDIS_IMAGE || 'redis:7.4-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf' }}
   CI_REDIS_BIND_ADDRESS: ${{ vars.CI_REDIS_BIND_ADDRESS || '0.0.0.0' }}
   CI_COMPOSER_IMAGE: ${{ vars.CI_COMPOSER_IMAGE || 'composer:2.10.3@sha256:d8f6343d3fae98107426bc49163ccad46ef85aabd4a27d80a74401fab4aba332' }}
@@ -20,7 +23,7 @@ env:
 
 jobs:
   helm-and-automation:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Parse PowerShell lifecycle scripts
@@ -56,8 +59,9 @@ jobs:
           grep --quiet 'OTEL_EXPORTER_OTLP_HEADERS' /tmp/diagnostics.yaml
           grep --quiet 'secretKeyRef' /tmp/diagnostics.yaml
           jq --exit-status '.contractVersion and (.metrics | length > 20) and ([.metrics[].labels[]] | all(. != "tenant_id" and . != "user_id" and . != "session_id"))' observability/metrics-catalog.json
-          awk '/kind: PrometheusRule/{found=1} found && /^spec:/{in_spec=1;next} in_spec && /^---/{exit} in_spec {sub(/^  /,"");print}' /tmp/observability.yaml > /tmp/prometheus-rules.yaml
-          docker run --rm -v /tmp:/work --entrypoint promtool prom/prometheus@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038 check rules /work/prometheus-rules.yaml
+          mkdir -p artifacts/helm
+          awk '/kind: PrometheusRule/{found=1} found && /^spec:/{in_spec=1;next} in_spec && /^---/{exit} in_spec {sub(/^  /,"");print}' /tmp/observability.yaml > artifacts/helm/prometheus-rules.yaml
+          docker run --rm -v "$PWD:/work" -w /work --entrypoint promtool prom/prometheus@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038 check rules artifacts/helm/prometheus-rules.yaml
       - name: Render pinned managed Redis topology
         run: |
           docker run --rm -v "$PWD:/work" -w /work alpine/helm@sha256:af08f75a3130d666a50b9fc150f40987ef20b885cf67659aabf4b83a5f2c5501 template ci-realtime-redis oci://registry-1.docker.io/bitnamicharts/redis --version 23.1.1 --namespace ci-realtime --values cluster/redis/managed-values.yaml --set fullnameOverride=ci-realtime-redis --set auth.existingSecret=ci-realtime-redis > /tmp/redis.yaml
@@ -66,7 +70,7 @@ jobs:
           grep --quiet 'kind: NetworkPolicy' /tmp/redis.yaml
 
   build-test-aot:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -83,6 +87,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
+      - name: Install pinned PowerShell
+        run: bash scripts/setup-ci-powershell.sh
       - name: Restore TypeScript SDK dependencies
         working-directory: sdk/typescript
         run: npm ci
@@ -263,7 +269,7 @@ jobs:
 
   dependency-review:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     permissions:
       contents: read
       pull-requests: write
@@ -274,7 +280,7 @@ jobs:
           fail-on-severity: high
 
   node-express:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -327,7 +333,7 @@ jobs:
           path: artifacts/node-express
 
   java-spring-boot:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -381,7 +387,7 @@ jobs:
           path: artifacts/java-spring-boot
 
   kotlin-ktor:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -434,7 +440,7 @@ jobs:
           path: artifacts/kotlin-ktor
 
   rust-axum:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -449,6 +455,10 @@ jobs:
           node-version: 24.20.0
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
+      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        with:
+          toolchain: 1.98.1
+          components: rustfmt, clippy
       - name: Build the gateway fixture
         run: |
           dotnet restore examples/full-circle/Cormier.Realtime.Example.FullCircle.csproj --locked-mode
@@ -485,7 +495,7 @@ jobs:
           path: artifacts/rust-axum
 
   go-gin:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -540,7 +550,7 @@ jobs:
           path: artifacts/go-gin
 
   elixir-phoenix:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -597,7 +607,7 @@ jobs:
           path: artifacts/elixir-phoenix
 
   php-laravel:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -649,7 +659,7 @@ jobs:
           path: artifacts/php-laravel
 
   python-fastapi:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -701,7 +711,7 @@ jobs:
           path: artifacts/python-fastapi
 
   ruby-rails:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -753,7 +763,7 @@ jobs:
           path: artifacts/ruby-rails
 
   swift-vapor:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     steps:
       - uses: actions/checkout@v4
       - name: Start configured Redis fixture
@@ -805,7 +815,7 @@ jobs:
           path: artifacts/swift-vapor
 
   full-circle:
-    runs-on: ubuntu-latest
+    runs-on: cormier-runners
     strategy:
       fail-fast: false
       matrix:
@@ -825,6 +835,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
+      - name: Install pinned PowerShell
+        if: matrix.shell == 'pwsh'
+        run: bash scripts/setup-ci-powershell.sh
       - name: Bootstrap through Bash
         if: matrix.shell == 'bash'
         run: bash ./scripts/full-circle.sh bootstrap --profile "${{ matrix.profile }}"

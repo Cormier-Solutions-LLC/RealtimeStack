@@ -24,7 +24,10 @@ public sealed class RedisRealtimeMessageBus(
         var json = JsonSerializer.Serialize(
             message,
             RealtimeJsonSerializerContext.Default.RealtimeBusMessage);
-        await connection.GetSubscriber().PublishAsync(Channel(), json);
+        // Subscriber publication follows the subscribed endpoint, which can be a replica
+        // after failover. Publish through primary routing so every replica receives it.
+        await connection.GetDatabase().ExecuteAsync(
+            "PUBLISH", [Channel().ToString(), json], CommandFlags.DemandMaster);
     }
 
     public async ValueTask<IAsyncDisposable> SubscribeAsync(

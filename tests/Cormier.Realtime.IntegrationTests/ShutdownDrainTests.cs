@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
 
 namespace Cormier.Realtime.IntegrationTests;
@@ -39,6 +40,12 @@ public sealed class ShutdownDrainTests
     private sealed class CapturingWebApplicationFactory : WebApplicationFactory<Program>
     {
         public IHost Host { get; private set; } = null!;
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseSetting("Redis:Endpoint",
+                Environment.GetEnvironmentVariable("REDIS_TEST_ENDPOINT") ?? "host.docker.internal:16379");
+        }
 
         protected override IHost CreateHost(IHostBuilder builder)
         {
