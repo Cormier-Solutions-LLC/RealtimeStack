@@ -48,17 +48,43 @@ public sealed class RealtimeStackConnectionRegistry
             connections.Sum(connection => connection.QueuedMessageCount));
     }
 
-    public ConnectionDiagnostic[] GetDiagnostics(int offset, int limit) => _connections.Values
-        .OrderBy(connection => connection.CreatedAt)
-        .Skip(offset)
-        .Take(limit)
-        .Select(connection => new ConnectionDiagnostic(
-            OpaqueReference(connection.Id),
-            connection.CreatedAt,
-            connection.LastActivity,
-            connection.SubscriptionCount,
-            connection.QueuedMessageCount))
-        .ToArray();
+    public ConnectionDiagnostic[] GetDiagnostics(int offset, int limit) =>
+        GetDiagnostics(offset, limit, string.Empty, string.Empty, out _);
+
+    /// <summary>Sort keys accepted by <see cref="GetDiagnostics(int, int, string, string, out int)"/>, ascending or prefixed with '-'.</summary>
+    public static readonly string[] DiagnosticSortKeys = ["createdAt", "lastActivity", "subscriptions", "queuedMessages"];
+
+    /// <summary>
+    /// Filters the whole connection set by opaque reference, orders it by an allowlisted key with
+    /// the reference as a stable tie breaker, and returns one page with the matching total.
+    /// </summary>
+    public ConnectionDiagnostic[] GetDiagnostics(int offset, int limit, string filter, string sort, out int total)
+    {
+        var term = filter.Trim();
+        var matches = _connections.Values
+            .Select(connection => new ConnectionDiagnostic(
+                OpaqueReference(connection.Id),
+                connection.CreatedAt,
+                connection.LastActivity,
+                connection.SubscriptionCount,
+                connection.QueuedMessageCount))
+            .Where(item => term.Length == 0 || item.ConnectionReference.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        total = matches.Length;
+        var descending = sort.StartsWith('-');
+        IOrderedEnumerable<ConnectionDiagnostic> ordered = sort.TrimStart('-') switch
+        {
+            "lastActivity" => descending ? matches.OrderByDescending(item => item.LastActivity) : matches.OrderBy(item => item.LastActivity),
+            "subscriptions" => descending ? matches.OrderByDescending(item => item.Subscriptions) : matches.OrderBy(item => item.Subscriptions),
+            "queuedMessages" => descending ? matches.OrderByDescending(item => item.QueuedMessages) : matches.OrderBy(item => item.QueuedMessages),
+            _ => descending ? matches.OrderByDescending(item => item.CreatedAt) : matches.OrderBy(item => item.CreatedAt),
+        };
+        return ordered
+            .ThenBy(item => item.ConnectionReference, StringComparer.Ordinal)
+            .Skip(offset)
+            .Take(limit)
+            .ToArray();
+    }
 
     public void BeginDrain()
     {

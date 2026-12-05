@@ -64,4 +64,26 @@ public class RedisTicketTests
         }
         finally { await db.KeyDeleteAsync(key); await db.KeyDeleteAsync(registrationKey); }
     }
+    [RedisAvailableFact]
+    public async Task ConfigSecretsStayEncryptedAndAdminAuditIsBounded()
+    {
+        var endpoint = Environment.GetEnvironmentVariable("REDIS_TEST_ENDPOINT")!;
+        var prefix = "accounts-admin-test:" + Guid.NewGuid().ToString("N") + ":";
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Sso:RedisConnection"] = endpoint, ["Sso:RedisPrefix"] = prefix }).Build();
+        using var redis = await ConnectionMultiplexer.ConnectAsync(endpoint); var db = redis.GetDatabase();
+        using var store = new RedisTicketStore(configuration, new EphemeralDataProtectionProvider());
+        try
+        {
+            await store.WriteSettingAsync("gateway", "{\"url\":\"https://gateway.example.test\",\"token\":\"operator-token-fixture\"}");
+            Assert.DoesNotContain("operator-token-fixture", Encoding.UTF8.GetString((byte[])(await db.StringGetAsync(prefix + "settings:gateway"))!), StringComparison.Ordinal);
+            Assert.Contains("operator-token-fixture", await store.ReadSettingAsync("gateway"), StringComparison.Ordinal);
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => store.WriteSettingAsync("other", "{}"));
+            var now = DateTimeOffset.UtcNow;
+            await store.AppendAuditAsync("expired", now.AddDays(-40), 3, TimeSpan.FromDays(30));
+            for (var i = 0; i < 5; i++) await store.AppendAuditAsync($"entry-{i}", now.AddSeconds(i), 3, TimeSpan.FromDays(30));
+            Assert.Equal(["entry-4", "entry-3", "entry-2"], await store.ReadAuditAsync(10));
+            Assert.True((await store.PingAsync()) >= TimeSpan.Zero);
+        }
+        finally { await db.KeyDeleteAsync(prefix + "settings:gateway"); await db.KeyDeleteAsync(prefix + "admin-audit"); }
+    }
 }

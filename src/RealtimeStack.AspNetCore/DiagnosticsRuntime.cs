@@ -38,8 +38,24 @@ public sealed class DiagnosticsStreamHub
 {
     private readonly ConcurrentDictionary<Guid, Channel<DiagnosticLogEvent>> _logs = new();
     private readonly ConcurrentDictionary<Guid, Channel<DiagnosticOperationalEvent>> _events = new();
+    private readonly ConcurrentQueue<DiagnosticLogEvent> _history = new();
+    private readonly int _historyCapacity;
     private long _logSequence;
     private long _eventSequence;
+
+    public DiagnosticsStreamHub() : this(new DiagnosticsOptions().LogHistoryCapacity)
+    {
+    }
+
+    /// <summary>Keeps the most recent <paramref name="historyCapacity"/> redacted log records in memory for the paged Logs view.</summary>
+    public DiagnosticsStreamHub(int historyCapacity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(historyCapacity);
+        _historyCapacity = historyCapacity;
+    }
+
+    /// <summary>Recent redacted log records, oldest first. Bounded by Diagnostics:LogHistoryCapacity and lost on restart.</summary>
+    public DiagnosticLogEvent[] RecentLogs() => _history.ToArray();
 
     public long NextLogSequence() => Interlocked.Increment(ref _logSequence);
 
@@ -51,7 +67,17 @@ public sealed class DiagnosticsStreamHub
     public DiagnosticSubscription<DiagnosticOperationalEvent> SubscribeEvents(int capacity) =>
         Subscribe(_events, capacity);
 
-    public void Publish(DiagnosticLogEvent item) => Publish(_logs, item);
+    public void Publish(DiagnosticLogEvent item)
+    {
+        if (_historyCapacity > 0)
+        {
+            _history.Enqueue(item);
+            while (_history.Count > _historyCapacity && _history.TryDequeue(out _))
+            {
+            }
+        }
+        Publish(_logs, item);
+    }
 
     public void Publish(DiagnosticOperationalEvent item) => Publish(_events, item);
 
