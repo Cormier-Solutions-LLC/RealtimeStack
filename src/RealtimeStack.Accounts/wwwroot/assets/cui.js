@@ -1,4 +1,4 @@
-// Plain-JS port of the Common.UI 0.4.1 React layer (AppShell, groupNavigation,
+// Plain-JS port of the Common.UI 0.4.2 React layer (AppShell, groupNavigation,
 // DataGrid, LogViewer, ConnectionSettings). It renders the same .cui-* markup so
 // the published @cormier-solutions-llc/ui-css stylesheet styles it unchanged.
 

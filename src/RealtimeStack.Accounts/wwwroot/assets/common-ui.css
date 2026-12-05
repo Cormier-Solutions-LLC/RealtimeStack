@@ -1,4 +1,4 @@
-/*! @cormier-solutions-llc/ui-css 0.4.1 */
+/*! @cormier-solutions-llc/ui-css 0.4.2 */
 /* Generated from @cormier-solutions-llc/ui-tokens/tokens.json. Do not edit. */
 
 :root {
@@ -2095,6 +2095,60 @@ hr {
   margin: 0;
   overflow-wrap: anywhere;
   font-size: var(--text-sm);
+}
+
+/* Status shown as a colour or icon, and the key that explains it (StatusDot, StatusLegend). */
+.cui-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-4);
+}
+.cui-status__icon {
+  display: inline-flex;
+}
+.cui-status__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cui-status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.cui-status-dot--success {
+  background: var(--success-solid);
+}
+.cui-status-dot--info {
+  background: var(--info-solid);
+}
+.cui-status-dot--warning {
+  background: var(--warning-solid);
+}
+.cui-status-dot--danger {
+  background: var(--danger-solid);
+}
+.cui-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  list-style: none;
+}
+.cui-status-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cui-data-grid > .cui-status-legend {
+  flex: none;
 }
 
 /*
