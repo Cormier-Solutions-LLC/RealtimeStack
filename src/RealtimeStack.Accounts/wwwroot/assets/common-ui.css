@@ -1,4 +1,4 @@
-/*! @cormier-solutions-llc/ui-css 0.4.0 */
+/*! @cormier-solutions-llc/ui-css 0.4.1 */
 /* Generated from @cormier-solutions-llc/ui-tokens/tokens.json. Do not edit. */
 
 :root {
@@ -1077,7 +1077,9 @@ hr {
 }
 
 /* ── Tables ──────────────────────────────────────────────── */
+/* Positioned so screen-reader-only captions stay inside the grid instead of stretching the page. */
 .cui-table-wrap {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -1245,6 +1247,7 @@ hr {
 
 /* DataGrid: header (search, grouping, bulk actions), scrolling rows, footer pager. */
 .cui-data-grid {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1435,6 +1438,10 @@ hr {
   .cui-table--stack .cui-table__action-list {
     justify-content: flex-start;
   }
+  .cui-data-grid .cui-table--stack td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 @container (max-width: 640px) {
   .cui-table--stack thead {
@@ -1491,6 +1498,10 @@ hr {
   }
   .cui-table--stack .cui-table__action-list {
     justify-content: flex-start;
+  }
+  .cui-data-grid .cui-table--stack td {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
