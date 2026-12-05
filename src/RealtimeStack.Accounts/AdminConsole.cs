@@ -73,11 +73,11 @@ public sealed class GatewayDiagnosticsClient(IHttpClientFactory clients, IConfig
         return (new GatewayLinkSettings(url, string.IsNullOrEmpty(token) ? null : token, null, null), "deployment");
     }
 
-    /// <summary>Absolute HTTPS base URL such as https://gateway.example/diagnostics/v1; HTTP only when Admin:GatewayDiagnostics:AllowHttp is set.</summary>
+    /// <summary>Absolute HTTPS base URL ending in the gateway diagnostics path; HTTP only when Admin:GatewayDiagnostics:AllowHttp is set.</summary>
     public string? ValidateUrl(string? value)
     {
         var url = value?.Trim().TrimEnd('/') ?? "";
-        if (url.Length is 0 or > 400 || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return "Enter the gateway diagnostics address, for example https://gateway.example/diagnostics/v1.";
+        if (url.Length is 0 or > 400 || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return "Enter the gateway diagnostics address: an https URL ending in the diagnostics path.";
         if (uri.Scheme != Uri.UriSchemeHttps && !(AllowHttp && uri.Scheme == Uri.UriSchemeHttp)) return AllowHttp ? "Use an http or https address." : "Use an https address. Deployment configuration can allow http for a private network.";
         if (uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0) return "Remove credentials, query and fragment from the address.";
         return null;
