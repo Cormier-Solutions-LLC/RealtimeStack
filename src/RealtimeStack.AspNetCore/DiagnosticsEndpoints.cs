@@ -75,6 +75,7 @@ public static class DiagnosticsEndpointExtensions
         group.MapGet("/snapshot", HandleSnapshotAsync);
         group.MapGet("/connections", HandleConnectionsAsync);
         group.MapGet("/events", HandleEventsAsync);
+        group.MapGet("/logs", HandleLogsAsync);
         group.MapGet("/logs/tail", HandleLogTailAsync);
         group.MapGet("/logging/overrides", HandleActiveOverridesAsync);
         group.MapGet("/logging/audit", HandleAuditAsync);
@@ -170,13 +171,23 @@ public static class DiagnosticsEndpointExtensions
                 await WriteErrorAsync(context, StatusCodes.Status400BadRequest, "invalid_page", "Offset or limit is invalid.");
                 return;
             }
+            var filter = context.Request.Query["filter"].ToString();
+            var sort = context.Request.Query["sort"].ToString();
+            if (filter.Length > 200 || (sort.Length > 0 &&
+                !RealtimeStackConnectionRegistry.DiagnosticSortKeys.Contains(sort.TrimStart('-'), StringComparer.Ordinal)) ||
+                sort.StartsWith("--", StringComparison.Ordinal))
+            {
+                await WriteErrorAsync(context, StatusCodes.Status400BadRequest, "invalid_filter", "The filter or sort is invalid.");
+                return;
+            }
             var registry = context.RequestServices.GetRequiredService<RealtimeStackConnectionRegistry>();
+            var items = registry.GetDiagnostics(offset.Value, limit.Value, filter, sort, out var total);
             var response = new ConnectionDiagnosticsPage(
                 DateTimeOffset.UtcNow,
                 offset.Value,
                 limit.Value,
-                registry.Count,
-                registry.GetDiagnostics(offset.Value, limit.Value));
+                total,
+                items);
             await WriteJsonAsync(context, response, DiagnosticsJsonSerializerContext.Default.ConnectionDiagnosticsPage);
         }
     }
@@ -215,6 +226,81 @@ public static class DiagnosticsEndpointExtensions
             await WriteJsonAsync(context, response, DiagnosticsJsonSerializerContext.Default.LogLevelAuditPage);
         }
     }
+
+    private static readonly string[] LogGroupKeys = ["", "level", "source", "actor"];
+
+    private static async Task HandleLogsAsync(HttpContext context)
+    {
+        if (!TryEnter(context, out var lease))
+        {
+            return;
+        }
+        using (lease)
+        {
+            var options = context.RequestServices.GetRequiredService<IOptions<DiagnosticsOptions>>().Value;
+            var offset = ParseBoundedInt(context.Request.Query["offset"].ToString() ?? string.Empty, 0, 0, int.MaxValue);
+            var limit = ParseBoundedInt(context.Request.Query["limit"].ToString() ?? string.Empty, 25, 1, options.MaximumDetailItems);
+            var filter = context.Request.Query["filter"].ToString().Trim();
+            var groupBy = context.Request.Query["groupBy"].ToString();
+            var sort = context.Request.Query["sort"].ToString();
+            if (offset is null || limit is null || filter.Length > 200 ||
+                !LogGroupKeys.Contains(groupBy, StringComparer.Ordinal) || sort is not ("" or "at" or "-at"))
+            {
+                await WriteErrorAsync(context, StatusCodes.Status400BadRequest, "invalid_page", "The page, filter, grouping or sort is invalid.");
+                return;
+            }
+            var audit = await context.RequestServices.GetRequiredService<DiagnosticsControlService>()
+                .GetAuditAsync(0, options.AuditCapacity, context.RequestAborted);
+            var entries = context.RequestServices.GetRequiredService<DiagnosticsStreamHub>().RecentLogs()
+                .Select(ToLogEntry)
+                .Concat(audit.Items.Select(ToLogEntry));
+            var matches = DiagnosticsLogQuery.Apply(entries, filter, groupBy, sort);
+            var response = new DiagnosticsLogPage(
+                DateTimeOffset.UtcNow,
+                offset.Value,
+                limit.Value,
+                matches.Length,
+                matches.Skip(offset.Value).Take(limit.Value).ToArray());
+            await WriteJsonAsync(context, response, DiagnosticsJsonSerializerContext.Default.DiagnosticsLogPage);
+        }
+    }
+
+    private static DiagnosticsLogEntry ToLogEntry(DiagnosticLogEvent item) => new(
+        $"log-{item.InstanceId}-{item.Sequence}",
+        item.Timestamp,
+        item.Level switch
+        {
+            "Trace" or "Debug" => "debug",
+            "Warning" => "warn",
+            "Error" or "Critical" => "error",
+            _ => "info",
+        },
+        item.Category,
+        null,
+        item.Message,
+        new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["eventId"] = item.EventId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["correlationId"] = item.CorrelationId,
+            ["instanceId"] = item.InstanceId,
+            ["level"] = item.Level,
+        });
+
+    private static DiagnosticsLogEntry ToLogEntry(LogLevelAuditEntry item) => new(
+        $"audit-{item.Id}-{item.Timestamp.ToUnixTimeMilliseconds()}-{item.Outcome}",
+        item.Timestamp,
+        "audit",
+        "diagnostics.log-level",
+        item.Actor,
+        $"Log level for {item.Category} changed from {item.PreviousLevel} to {item.NewLevel} ({item.Scope}): {item.Outcome}",
+        new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["overrideId"] = item.Id,
+            ["reason"] = DiagnosticRedactor.RedactBounded(item.Reason, 512),
+            ["scope"] = item.Scope,
+            ["expiresAt"] = item.ExpiresAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+            ["instanceId"] = item.InstanceId,
+        });
 
     private static async Task HandleApplyOverrideAsync(HttpContext context)
     {
@@ -464,6 +550,7 @@ public static class DiagnosticsEndpointExtensions
         $"{basePath}/snapshot",
         $"{basePath}/connections",
         $"{basePath}/events",
+        $"{basePath}/logs",
         $"{basePath}/logs/tail",
         $"{basePath}/logging/overrides",
         $"{basePath}/logging/overrides/{{id}}",
@@ -475,6 +562,7 @@ public static class DiagnosticsEndpointExtensions
         ($"{basePath}/snapshot", HttpMethods.Get),
         ($"{basePath}/connections", HttpMethods.Get),
         ($"{basePath}/events", HttpMethods.Get),
+        ($"{basePath}/logs", HttpMethods.Get),
         ($"{basePath}/logs/tail", HttpMethods.Get),
         ($"{basePath}/logging/overrides", HttpMethods.Get),
         ($"{basePath}/logging/audit", HttpMethods.Get),
@@ -589,5 +677,56 @@ public static class DiagnosticsEndpointExtensions
         context.Response.ContentType = "application/json; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
         await JsonSerializer.SerializeAsync(context.Response.Body, value, typeInfo, context.RequestAborted);
+    }
+}
+
+/// <summary>Filtering and ordering for the paged Logs view: the whole set is searched, then grouped, then sorted by time.</summary>
+public static class DiagnosticsLogQuery
+{
+    private static readonly Dictionary<string, string> LevelLabels = new(StringComparer.Ordinal)
+    {
+        ["debug"] = "Debug",
+        ["info"] = "Info",
+        ["warn"] = "Warning",
+        ["error"] = "Error",
+        ["audit"] = "Audit",
+    };
+
+    public static string LevelLabel(string level) => LevelLabels.GetValueOrDefault(level, level);
+
+    public static string GroupKey(DiagnosticsLogEntry entry, string groupBy) => groupBy switch
+    {
+        "level" => LevelLabel(entry.Level),
+        "source" => entry.Source,
+        "actor" => entry.Actor ?? "System",
+        _ => string.Empty,
+    };
+
+    public static bool Matches(DiagnosticsLogEntry entry, string filter) =>
+        filter.Length == 0 ||
+        entry.Message.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+        entry.Source.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+        (entry.Actor?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+        LevelLabel(entry.Level).Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+        entry.Details.Values.Any(value => value?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false);
+
+    /// <summary>Newest first unless <paramref name="sort"/> is "at"; ties break on the entry id.</summary>
+    public static DiagnosticsLogEntry[] Apply(IEnumerable<DiagnosticsLogEntry> entries, string filter, string groupBy, string sort)
+    {
+        var ascending = sort == "at";
+        var matches = entries.Where(entry => Matches(entry, filter)).ToArray();
+        Array.Sort(matches, (a, b) => Compare(a, b, groupBy, ascending));
+        return matches;
+    }
+
+    public static int Compare(DiagnosticsLogEntry a, DiagnosticsLogEntry b, string groupBy, bool ascending)
+    {
+        var group = string.Compare(GroupKey(a, groupBy), GroupKey(b, groupBy), StringComparison.OrdinalIgnoreCase);
+        if (group != 0)
+        {
+            return group;
+        }
+        var time = a.At.CompareTo(b.At);
+        return time != 0 ? (ascending ? time : -time) : string.CompareOrdinal(a.Id, b.Id);
     }
 }

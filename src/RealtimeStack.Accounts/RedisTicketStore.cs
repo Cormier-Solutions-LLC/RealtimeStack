@@ -15,6 +15,7 @@ public sealed class RedisTicketStore : ITicketStore, IDisposable
     private readonly ConnectionMultiplexer connection;
     private readonly IDataProtector protector;
     private readonly IDataProtector registrationProtector;
+    private readonly IDataProtector settingsProtector;
     private readonly string prefix;
     private readonly bool requireGod;
     private readonly string issuer;
@@ -32,6 +33,7 @@ public sealed class RedisTicketStore : ITicketStore, IDisposable
         connection = ConnectionMultiplexer.Connect(ReadRedisOptions(configuration));
         protector = protection.CreateProtector("RealtimeStack.Accounts.Tickets.v1");
         registrationProtector = protection.CreateProtector("RealtimeStack.Accounts.Registration.v1");
+        settingsProtector = protection.CreateProtector("RealtimeStack.Accounts.Settings.v1");
     }
     public static ConfigurationOptions ReadRedisOptions(IConfiguration configuration)
     {
@@ -94,5 +96,27 @@ public sealed class RedisTicketStore : ITicketStore, IDisposable
         try { return Encoding.UTF8.GetString(registrationProtector.Unprotect((byte[])value!)); }
         catch (CryptographicException) { return null; }
     }
+    // Admin Config values are encrypted at rest because they can hold operator credentials.
+    private string SettingKey(string name) => name is "gateway" ? prefix + "settings:" + name : throw new ArgumentOutOfRangeException(nameof(name));
+    public Task WriteSettingAsync(string name, string json) => connection.GetDatabase().StringSetAsync(SettingKey(name), settingsProtector.Protect(Encoding.UTF8.GetBytes(json)));
+    public async Task<string?> ReadSettingAsync(string name)
+    {
+        var value = await connection.GetDatabase().StringGetAsync(SettingKey(name)).ConfigureAwait(false);
+        if (!value.HasValue) return null;
+        try { return Encoding.UTF8.GetString(settingsProtector.Unprotect((byte[])value!)); }
+        catch (CryptographicException) { return null; }
+    }
+    // Admin audit entries never contain secrets; they are bounded by count and age.
+    private string AuditKey => prefix + "admin-audit";
+    public async Task AppendAuditAsync(string json, DateTimeOffset at, int capacity, TimeSpan retention)
+    {
+        var database = connection.GetDatabase();
+        await database.SortedSetAddAsync(AuditKey, json, at.ToUnixTimeMilliseconds()).ConfigureAwait(false);
+        await database.SortedSetRemoveRangeByScoreAsync(AuditKey, double.NegativeInfinity, (at - retention).ToUnixTimeMilliseconds()).ConfigureAwait(false);
+        await database.SortedSetRemoveRangeByRankAsync(AuditKey, 0, -capacity - 1).ConfigureAwait(false);
+    }
+    public async Task<string[]> ReadAuditAsync(int capacity) =>
+        (await connection.GetDatabase().SortedSetRangeByRankAsync(AuditKey, 0, capacity - 1, Order.Descending).ConfigureAwait(false)).Select(value => value.ToString()).ToArray();
+    public Task<TimeSpan> PingAsync() => connection.GetDatabase().PingAsync();
     public void Dispose() => connection.Dispose();
 }

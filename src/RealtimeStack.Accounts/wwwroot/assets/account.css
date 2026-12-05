@@ -1,0 +1,13 @@
+/* RealtimeStack Accounts layout glue for Common.UI. Colours and type come only from Common.UI tokens. */
+html.cui-viewport .cui-auth {
+  height: 100dvh;
+  min-height: 0;
+  overflow: auto;
+}
+/* Notes and alerts inside a settings section line up with its rows. */
+.cui-settings-section__body > :not(.cui-setting):not(:empty) {
+  margin: var(--space-4) var(--space-5);
+}
+.cui-settings-section__body > .cui-setting + :not(.cui-setting):not(:empty) {
+  margin-top: 0;
+}

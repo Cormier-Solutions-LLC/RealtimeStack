@@ -1,3 +1,4 @@
+using RealtimeStack.AspNetCore;
 using RealtimeStack.Gateway;
 using RealtimeStack.Redis;
 using Microsoft.Extensions.Logging;
@@ -146,6 +147,35 @@ public sealed class DiagnosticsTests
             Assert.DoesNotContain("actor-secret", item.Actor, StringComparison.Ordinal);
             Assert.DoesNotContain("reason-secret", item.Reason, StringComparison.Ordinal);
         });
+    }
+
+    [Fact]
+    public void StreamHubKeepsABoundedRecentLogHistory()
+    {
+        var hub = new DiagnosticsStreamHub(3);
+        for (var index = 0; index < 10; index++)
+        {
+            hub.Publish(new DiagnosticLogEvent(index, DateTimeOffset.UtcNow, "Information", "category", 0, null, "instance", index.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        Assert.Equal(["7", "8", "9"], hub.RecentLogs().Select(item => item.Message));
+        Assert.Empty(new DiagnosticsStreamHub(0).RecentLogs());
+    }
+
+    [Fact]
+    public void LogQuerySearchesEveryFieldAndOrdersByGroupThenNewest()
+    {
+        var at = DateTimeOffset.Parse("2026-01-01T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        DiagnosticsLogEntry Entry(string id, int minutes, string level, string? actor, string message) =>
+            new(id, at.AddMinutes(minutes), level, "RealtimeStack.Gateway", actor, message, new() { ["correlationId"] = id + "-trace" });
+        var entries = new[] { Entry("a", 1, "info", null, "started"), Entry("b", 3, "audit", "operator", "changed"), Entry("c", 2, "info", null, "stopped") };
+
+        Assert.Equal(["b", "c", "a"], DiagnosticsLogQuery.Apply(entries, "", "", "").Select(entry => entry.Id));
+        Assert.Equal(["a", "c", "b"], DiagnosticsLogQuery.Apply(entries, "", "", "at").Select(entry => entry.Id));
+        Assert.Equal(["b", "c", "a"], DiagnosticsLogQuery.Apply(entries, "", "level", "").Select(entry => entry.Id));
+        Assert.Equal(["b"], DiagnosticsLogQuery.Apply(entries, "OPERATOR", "", "").Select(entry => entry.Id));
+        Assert.Equal(["c"], DiagnosticsLogQuery.Apply(entries, "c-trace", "", "").Select(entry => entry.Id));
+        Assert.Equal(["b"], DiagnosticsLogQuery.Apply(entries, "audit", "", "").Select(entry => entry.Id));
     }
 
     [Fact]

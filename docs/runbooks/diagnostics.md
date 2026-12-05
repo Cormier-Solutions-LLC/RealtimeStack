@@ -15,8 +15,9 @@ Emergency disablement is `Diagnostics__Enabled=false` followed by a normal rollo
 ## Supported workflow
 
 - `GET /diagnostics/v1/snapshot` returns a cheap, aggregate snapshot: build, uptime, instance, readiness/drain, connection/subscription/queue/message/Redis state, memory, CPU, and active logging overrides.
-- `GET /diagnostics/v1/connections?offset=0&limit=25` returns capped per-connection timing and counts. Connection references are one-way hashes; tenant, user, session, ticket, topic, and payload values are never returned.
+- `GET /diagnostics/v1/connections?offset=0&limit=25` returns capped per-connection timing and counts. Optional `filter` matches connection references across the whole set, and `sort` accepts `createdAt`, `lastActivity`, `subscriptions` or `queuedMessages`, prefixed with `-` for descending; `total` counts the matches. Connection references are one-way hashes; tenant, user, session, ticket, topic, and payload values are never returned.
 - `GET /diagnostics/v1/events?durationSeconds=300` streams versioned aggregate operational events as server-sent events.
+- `GET /diagnostics/v1/logs?offset=0&limit=25&filter=redis&groupBy=level&sort=-at` pages the most recent redacted log records kept in memory on this instance (`Diagnostics__LogHistoryCapacity`, default 500, `0` disables) together with the log-level audit. `filter` searches message, source, actor and details; `groupBy` is `level`, `source` or `actor`; `sort` is `-at` (default, newest first) or `at`. The window is lost on restart and is not an archive.
 - `GET /diagnostics/v1/logs/tail?level=Warning&category=RealtimeStack&durationSeconds=300` tails new log records only. Optional `instance` and `correlation` filters are exact matches. There is no historical-download endpoint.
 - `POST /diagnostics/v1/logging/overrides` applies a temporary capture-level change. Supply `category`, `level`, `durationSeconds`, `reason`, and `scope` (`all` or `instance`).
 - `DELETE /diagnostics/v1/logging/overrides/{id}` rolls an active override back. `GET /diagnostics/v1/logging/overrides` and `GET /diagnostics/v1/logging/audit?offset=0&limit=25` show active overrides and paginated, bounded audit state.
@@ -63,6 +64,6 @@ Normal values depend on the load baseline, but these invariants always apply:
 4. For a slow tail client, reduce filters and reconnect. Never raise the server limits during an incident without a capacity review.
 5. Roll back a logging override by ID or wait for expiry. Verify the audit outcome is `reverted` or `expired` on each intended instance. Redis-backed audit entries are capped and expire after `Diagnostics__AuditRetentionDays`; the central log backend owns longer retention.
 6. Roll back telemetry by disabling OTLP first, then reverting collector configuration. The scrape path remains independent.
-7. Preserve evidence from the central metrics/log backend and the bounded audit response. The live API deliberately cannot export historical logs.
+7. Preserve evidence from the central metrics/log backend and the bounded audit response. The live API keeps only a small in-memory window of recent records and deliberately cannot export historical logs.
 
 Collector examples live in `observability/prometheus.example.yaml` and `observability/otel-collector.example.yaml`. Substitute environment configuration and Secret-backed headers before use.

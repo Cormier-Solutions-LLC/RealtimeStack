@@ -111,6 +111,9 @@ public sealed class DiagnosticsOptions
 
     public int AuditRetentionDays { get; set; } = 30;
 
+    /// <summary>Recent redacted log records kept in memory for the paged Logs view. Zero disables history.</summary>
+    public int LogHistoryCapacity { get; set; } = 500;
+
     public string CoordinationChannel { get; set; } = "diagnostics:log-level";
 }
 
