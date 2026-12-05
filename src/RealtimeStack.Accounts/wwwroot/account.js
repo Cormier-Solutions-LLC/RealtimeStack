@@ -1,6 +1,6 @@
 // RealtimeStack Accounts console: the account and registration page for every
 // signed-in user, plus the owner's operator pages (gateway status, connections,
-// Config and Logs). Built on the Common.UI 0.4.2 shell markup in assets/cui.js.
+// Config and Logs). Built on the Common.UI 0.5.0 shell markup in assets/cui.js.
 import {
   alert, badge, button, CONFIG_SECTION, connectionSettings, createAppShell, dataGrid, formatTime, groupNavigation, h,
   logViewer, openDialog, pageHeader, serverInfrastructure, settingRow, settingsSection,

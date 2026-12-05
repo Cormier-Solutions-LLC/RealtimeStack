@@ -1,4 +1,4 @@
-// Plain-JS port of the Common.UI 0.4.2 React layer (AppShell, groupNavigation,
+// Plain-JS port of the Common.UI 0.5.0 React layer (AppShell, groupNavigation,
 // DataGrid, LogViewer, ConnectionSettings). It renders the same .cui-* markup so
 // the published @cormier-solutions-llc/ui-css stylesheet styles it unchanged.
 
@@ -364,9 +364,13 @@ function savedLocks(caption) {
 /**
  * Server-paged record list: 25 rows at most, searches the whole result set,
  * lockable columns, row actions locked at the right, bulk actions in the header.
+ * The checkbox and first column stay fixed at the left (pinFirst, default true;
+ * `pin: 'start'` picks a different column), the actions at the right.
  * loadPage({ page, pageSize, filter, groupBy, sort }, signal) → { rows, hasNext, total? }
  */
-export function dataGrid({ caption, columns, loadPage, groups = [], bulkActions = [], toolbar, searchLabel = 'Search', rowKey = row => row.id, rowActions, empty = 'Nothing here yet.', lockableColumns = true }) {
+export function dataGrid({ caption, columns, loadPage, groups = [], bulkActions = [], toolbar, searchLabel = 'Search', rowKey = row => row.id, rowActions, empty = 'Nothing here yet.', lockableColumns = true, pinFirst = true }) {
+  const first = pinFirst && !columns.some(c => c.pin === 'start') ? columns[0] : undefined;
+  const isStart = column => column.pin === 'start' || column === first;
   const query = { page: 1, pageSize: GRID_PAGE_SIZE, filter: '', groupBy: '', sort: '' };
   let result = null; // { query, data } or { query, failed: true }
   let loading = false;
@@ -435,7 +439,7 @@ export function dataGrid({ caption, columns, loadPage, groups = [], bulkActions 
 
   function renderTable(rows) {
     const selection = bulkActions.length > 0;
-    const pinnedKeys = [...columns.filter(c => c.pin === 'start').map(c => c.key), ...locked.filter(key => columns.some(c => c.key === key && c.pin !== 'start'))];
+    const pinnedKeys = [...columns.filter(isStart).map(c => c.key), ...locked.filter(key => columns.some(c => c.key === key && !isStart(c)))];
     const ordered = [...pinnedKeys.map(key => columns.find(c => c.key === key)), ...columns.filter(c => !pinnedKeys.includes(c.key))];
     const offset = selection ? 1 : 0;
     const pinIndex = key => (pinnedKeys.indexOf(key) === -1 ? undefined : pinnedKeys.indexOf(key) + offset);
@@ -450,7 +454,7 @@ export function dataGrid({ caption, columns, loadPage, groups = [], bulkActions 
     const onPage = rows.filter(row => selected.has(keyOf(row))).length;
     const header = column => {
       const direction = query.sort === column.key ? 'ascending' : query.sort === `-${column.key}` ? 'descending' : undefined;
-      const lockable = lockableColumns && column.pin !== 'start' && column.lockable !== false;
+      const lockable = lockableColumns && !isStart(column) && column.lockable !== false;
       const isLocked = locked.includes(column.key);
       return h('th', { scope: 'col', className: column.numeric ? 'num' : undefined, 'aria-sort': column.sortable ? (direction ?? 'none') : undefined, ...pinAttrs(pinIndex(column.key), column.width) },
         h('div', { className: 'cui-table__head' },
