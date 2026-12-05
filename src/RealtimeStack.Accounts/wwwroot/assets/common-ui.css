@@ -1,4 +1,4 @@
-/*! @cormier-solutions-llc/ui-css 0.4.2 */
+/*! @cormier-solutions-llc/ui-css 0.5.0 */
 /* Generated from @cormier-solutions-llc/ui-tokens/tokens.json. Do not edit. */
 
 :root {
@@ -2151,6 +2151,103 @@ hr {
   flex: none;
 }
 
+/* ── Fill panels: side-by-side panels that fill the content pane, each scrolling on its own ── */
+.cui-panels {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+}
+/* A narrow list beside a wide detail panel. */
+.cui-panels--aside {
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+}
+.cui-panels > *,
+.cui-panel--fill {
+  min-width: 0;
+  min-height: 0;
+}
+.cui-panel--fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.cui-panel--fill > .cui-panel__header,
+.cui-panel--fill > .cui-panel__footer {
+  flex: none;
+}
+.cui-panel--fill > .cui-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 860px) {
+  .cui-panels,
+  .cui-panels--aside {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(18rem, 1fr);
+  }
+}
+
+/* ── Form dialog: every edit and every grid action that asks for input ── */
+.cui-form-dialog {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text);
+}
+.cui-form-dialog__error {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: var(--text-sm);
+}
+
+/* ── Background tasks: progress bar and counts ───────────── */
+.cui-task-progress {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--text);
+}
+.cui-task-progress__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.cui-task-progress__status {
+  font-weight: var(--weight-semibold);
+}
+.cui-task-progress__counts {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cui-task-progress[data-status="failed"] .cui-progress > span {
+  background: var(--danger-solid);
+}
+.cui-task-progress[data-status="succeeded"] .cui-progress > span {
+  background: var(--success-solid);
+}
+.cui-task-progress__error {
+  color: var(--danger-text);
+  font-size: var(--text-sm);
+}
+.cui-task-dialog__note {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+.cui-task-list__retention {
+  flex: none;
+  font-size: var(--text-xs);
+}
+
 /*
  * Common.UI application shells: sidebar app, top-nav app, auth screens and a
  * marketing site frame. Apps pick one; content inside uses components.css.
@@ -3129,5 +3226,108 @@ html.cui-viewport body {
   }
   .cui-header__nav {
     display: none;
+  }
+}
+
+/* Task tray: always under the account. Running count, and a red badge with failed tasks. */
+.cui-task-tray {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cui-task-tray:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.cui-task-tray__icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.cui-task-tray__spin {
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 2px solid var(--border);
+  border-top-color: var(--info-solid);
+  border-radius: var(--radius-full);
+  animation: cui-spin 900ms linear infinite;
+}
+.cui-task-tray__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cui-task-tray__running {
+  margin-inline-start: auto;
+  color: var(--info-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.cui-task-tray__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--danger-solid);
+  color: var(--text-on-accent);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.cui-task-tray__running + .cui-task-tray__badge {
+  margin-inline-start: 0;
+}
+.cui-task-tray__text + .cui-task-tray__badge {
+  margin-inline-start: auto;
+}
+.cui-content--fill > .cui-panels,
+.cui-fill > .cui-panels {
+  flex: 1 1 auto;
+}
+@media (min-width: 861px) {
+  .cui-app[data-nav-collapsed="true"]
+    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    .cui-task-tray {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .cui-app[data-nav-collapsed="true"]
+    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    :is(.cui-task-tray__text, .cui-task-tray__running) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cui-app[data-nav-collapsed="true"]
+    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    .cui-task-tray__badge {
+    position: absolute;
+    top: 0;
+    right: var(--space-1);
   }
 }
