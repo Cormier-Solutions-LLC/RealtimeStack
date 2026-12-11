@@ -108,6 +108,8 @@ public static class RealtimeStackGatewayHostingExtensions
                 "Diagnostics:AuditCapacity must be between 10 and 10000.")
             .Validate(options => options.AuditRetentionDays is >= 1 and <= 365,
                 "Diagnostics:AuditRetentionDays must be between 1 and 365.")
+            .Validate(options => options.LogHistoryCapacity is >= 0 and <= 10_000,
+                "Diagnostics:LogHistoryCapacity must be between 0 and 10000.")
             .ValidateOnStart();
 
         services.AddOptions<MetricsOptions>()
@@ -249,7 +251,10 @@ public static class RealtimeStackGatewayHostingExtensions
         services.TryAddSingleton<RealtimeStackDispatcher>();
         services.TryAddSingleton<RealtimeStackWebSocketHandler>();
         services.TryAddSingleton<DiagnosticsIdentity>();
-        services.TryAddSingleton<DiagnosticsStreamHub>();
+        services.TryAddSingleton(_ => new DiagnosticsStreamHub(Math.Clamp(
+            configuration.GetValue($"{DiagnosticsOptions.SectionName}:LogHistoryCapacity", new DiagnosticsOptions().LogHistoryCapacity),
+            0,
+            10_000)));
         services.TryAddSingleton<RuntimeLogLevelController>();
         services.TryAddSingleton<DiagnosticsRequestLimiter>();
         services.TryAddSingleton<DiagnosticsControlService>();
@@ -494,6 +499,7 @@ public static class RealtimeStackGatewayHostingExtensions
                 $"{basePath}/snapshot",
                 $"{basePath}/connections",
                 $"{basePath}/events",
+                $"{basePath}/logs",
                 $"{basePath}/logs/tail",
                 $"{basePath}/logging/overrides",
                 $"{basePath}/logging/audit",

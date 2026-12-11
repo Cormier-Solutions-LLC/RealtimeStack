@@ -118,6 +118,23 @@ public sealed record LogLevelAuditPage(
 
 public sealed record DiagnosticsError(string Code, string Message);
 
+/// <summary>One recent log record or log-level audit entry in the paged Logs view. Messages are redacted.</summary>
+public sealed record DiagnosticsLogEntry(
+    string Id,
+    DateTimeOffset At,
+    string Level,
+    string Source,
+    string? Actor,
+    string Message,
+    Dictionary<string, string?> Details);
+
+public sealed record DiagnosticsLogPage(
+    DateTimeOffset Timestamp,
+    int Offset,
+    int Limit,
+    int Total,
+    DiagnosticsLogEntry[] Items);
+
 public sealed record DiagnosticsCoordinationMessage(
     string Action,
     string Id,
@@ -139,6 +156,7 @@ public sealed record DiagnosticsCoordinationMessage(
 [JsonSerializable(typeof(LogLevelAuditEntry))]
 [JsonSerializable(typeof(LogLevelAuditPage))]
 [JsonSerializable(typeof(DiagnosticsError))]
+[JsonSerializable(typeof(DiagnosticsLogPage))]
 [JsonSerializable(typeof(DiagnosticsCoordinationMessage))]
 [JsonSerializable(typeof(GatewayMetricSnapshot))]
 [JsonSerializable(typeof(DiagnosticsEndpointSummary))]

@@ -224,6 +224,60 @@ public sealed class DiagnosticsEndpointTests
     }
 
     [Fact]
+    public async Task LogsPageMergesAuditAndRecentLogsWithSearchGroupingAndBounds()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var apply = OperatorRequest(HttpMethod.Post, "/diagnostics/v1/logging/overrides");
+        apply.Content = JsonContent.Create(
+            new LogLevelChangeRequest("RealtimeStack", "Debug", 30, "logs page verification password=hunter2", "instance"),
+            DiagnosticsJsonSerializerContext.Default.LogLevelChangeRequest);
+        using var applied = await client.SendAsync(apply, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Created, applied.StatusCode);
+
+        using var pageRequest = OperatorRequest(HttpMethod.Get, "/diagnostics/v1/logs?offset=0&limit=25&filter=verification&groupBy=level&sort=-at");
+        using var pageResponse = await client.SendAsync(pageRequest, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        var page = await pageResponse.Content.ReadFromJsonAsync(
+            DiagnosticsJsonSerializerContext.Default.DiagnosticsLogPage,
+            CancellationToken.None);
+        Assert.NotNull(page);
+        Assert.True(page.Total >= 1);
+        Assert.InRange(page.Items.Length, 1, 25);
+        var audit = Assert.Single(page.Items, item => item.Level == "audit");
+        Assert.Equal("diagnostics.log-level", audit.Source);
+        Assert.DoesNotContain("hunter2", audit.Details["reason"], StringComparison.Ordinal);
+
+        foreach (var invalid in new[] { "?limit=0", "?groupBy=tenant", "?sort=message", $"?filter={new string('x', 201)}" })
+        {
+            using var invalidRequest = OperatorRequest(HttpMethod.Get, "/diagnostics/v1/logs" + invalid);
+            using var invalidResponse = await client.SendAsync(invalidRequest, CancellationToken.None);
+            Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
+        }
+
+        using var anonymous = await client.GetAsync("/diagnostics/v1/logs", CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+    }
+
+    [Fact]
+    public async Task ConnectionsAcceptSearchAndAllowlistedSort()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var sorted = OperatorRequest(HttpMethod.Get, "/diagnostics/v1/connections?offset=0&limit=26&filter=ab&sort=-lastActivity");
+        using var sortedResponse = await client.SendAsync(sorted, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.OK, sortedResponse.StatusCode);
+        var page = await sortedResponse.Content.ReadFromJsonAsync(
+            DiagnosticsJsonSerializerContext.Default.ConnectionDiagnosticsPage,
+            CancellationToken.None);
+        Assert.Equal(0, page!.Total);
+
+        using var invalid = OperatorRequest(HttpMethod.Get, "/diagnostics/v1/connections?sort=tenant");
+        using var invalidResponse = await client.SendAsync(invalid, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task LogOverridePayloadAndCategoryAreBounded()
     {
         await using var factory = CreateFactory();

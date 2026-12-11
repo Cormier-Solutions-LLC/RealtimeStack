@@ -37,6 +37,10 @@ namespace or client secret is compiled into the service.
 | `Registration__ApplicationVersion` | Deployed gateway version |
 | `Registration__ServiceTokenFile` | Optional separate mounted token for internal status polling |
 | `Registration__RequireGod` | `true` for owner-managed installation enrollment; default `false` for OSS |
+| `Release__Infrastructure` | Optional `public` or `internal`; labels the console release panel. Defaults to a guess from the host name |
+| `Admin__GatewayDiagnostics__Url` | Optional default gateway diagnostics base URL, for example `https://gateway.example/diagnostics/v1` |
+| `Admin__GatewayDiagnostics__OperatorTokenFile` | Optional mounted gateway `Diagnostics__OperatorToken` Secret file for that default |
+| `Admin__GatewayDiagnostics__AllowHttp` | `true` only when the gateway diagnostics URL is plain HTTP on a private network; default `false` |
 
 Direct secret-valued configuration alternatives (`Sso__ClientSecret`,
 `Sso__RedisConnection`, `Registration__ServiceToken`) are supported for secret
@@ -74,6 +78,38 @@ central name/email and enforces a 30-second cache with a maximum 120-second
 transport outage. Disabled/missing accounts or malformed authority fail closed.
 The account page links to Access `/account`; only signed God receives
 `/admin/accounts`. No account credentials or profiles are edited locally.
+
+## Console and owner pages
+
+The account site uses the Common.UI 0.5.0 shell. `account.html` and the plain ES
+modules in `wwwroot` need no build step. `wwwroot/assets/common-ui.css` and
+`display-mode.js` are copied unchanged from the published
+`@cormier-solutions-llc/ui-css` and `@cormier-solutions-llc/ui-theme-client` 0.5.0
+packages and served from this origin with a `default-src 'none'` CSP; nothing
+loads cross-origin. Replace both files together when Common.UI releases.
+
+Every signed-in user sees **Account** (registration, Access profile link and
+display mode). The signed Boolean central God is the installation owner and also sees:
+
+- **Gateway → Status** and **Connections**: the gateway snapshot and a
+  server-paged, searchable connections grid (opaque references only).
+- **Config → Gateway**: the gateway diagnostics base URL and operator token.
+  Saving stores them in Redis encrypted with Data Protection; the token is never
+  returned, and a blank token keeps the current one. **Test connection** calls the
+  gateway snapshot with the saved values.
+- **Config → Services**: Access, Redis and registration values, read-only because
+  deployment configuration sets them, each with **Test connection** (OpenID
+  discovery issuer match, Redis ping, product configuration fetch and validation).
+- **Administration → Logs**: recent gateway log records and log-level audit
+  merged with this console's audit of every Config change and test, searchable
+  across the whole set and paged 25 rows at a time.
+
+`/api/admin/*` returns 404 when SSO is disabled, 401 without a valid session and
+403 for anyone but the owner; changes require the CSRF header. Console audit
+entries record the actor's subject, keep 500 entries for 30 days, and never
+include secret values. The Accounts pod needs egress to the gateway diagnostics
+port, and the gateway's `Diagnostics__AllowedNetworks` must include the Accounts
+pods for the owner pages to load.
 
 ## Build and route
 

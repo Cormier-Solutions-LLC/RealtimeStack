@@ -17,6 +17,8 @@ var access = builder.AddAccountsAccess();
 builder.Services.AddHttpClient("product-configuration", client => { client.Timeout = TimeSpan.FromSeconds(10); client.MaxResponseContentBufferSize = 64 * 1024; }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient("registration", client => { client.Timeout = TimeSpan.FromSeconds(15); client.MaxResponseContentBufferSize = 64 * 1024; }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<ProductConfigurationClient>();
+builder.Services.AddHttpClient(GatewayDiagnosticsClient.HttpClientName, client => { client.Timeout = TimeSpan.FromSeconds(10); client.MaxResponseContentBufferSize = 1024 * 1024; }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<GatewayDiagnosticsClient>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ProductConfigurationClient>());
 var licensingOrigin = builder.Configuration["Licensing:Origin"]?.TrimEnd('/') ?? "";
 var installationId = builder.Configuration["Registration:InstallationId"] ?? "";
@@ -34,14 +36,14 @@ app.MapAccountsAccess(access);
 app.MapGet("/health/live", () => Results.Json(new { status = "live" }));
 app.MapGet("/health/ready", (HttpContext context) => { var ready = !access.Enabled || context.RequestServices.GetRequiredService<RedisTicketStore>().IsConnected; return Results.Json(new { status = ready ? "ready" : "storage-unavailable" }, statusCode: ready ? 200 : 503); });
 app.MapGet("/", () => Results.Redirect("/account"));
-var accountAssets = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-var accountPage = File.ReadAllText(Path.Combine(accountAssets, "account.html"))
-    .Replace("<!-- app-version -->", WebUtility.HtmlEncode(applicationVersion), StringComparison.Ordinal);
-app.MapGet("/account", () => Results.Content(accountPage, "text/html; charset=utf-8"));
-app.MapGet("/api/auth/sso/account.css", () => Results.File(Path.Combine(accountAssets, "account.css"), "text/css; charset=utf-8"));
-app.MapGet("/api/auth/sso/common-ui-tokens.css", () => Results.File(Path.Combine(accountAssets, "common-ui-tokens.css"), "text/css; charset=utf-8"));
-app.MapGet("/api/auth/sso/display-mode.js", () => Results.File(Path.Combine(accountAssets, "display-mode.js"), "text/javascript; charset=utf-8"));
-app.MapGet("/api/auth/sso/account.js", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "wwwroot/account.js"), "text/javascript; charset=utf-8"));
+// Every console view is the same document; the script routes by path. Admin data comes only from /api/admin, which authorizes the owner.
+foreach (var view in AccountSite.Views) app.MapGet(view, (HttpContext context) => AccountSite.Page(context, app.Environment));
+app.MapGet("/api/auth/sso/account.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "account.js"));
+app.MapGet("/api/auth/sso/account.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-account.css"));
+app.MapGet("/api/auth/sso/common-ui-tokens.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-common-ui-tokens.css"));
+app.MapGet("/api/auth/sso/display-mode.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-display-mode.js"));
+app.MapGet("/assets/{file}", (string file, HttpContext context) => AccountSite.Asset(context, app.Environment, file));
+app.MapAdminConsole(access, applicationVersion);
 app.MapGet("/api/product/config", (HttpContext context, ProductConfigurationClient catalog) =>
 {
     context.Response.Headers.CacheControl = "no-store";
