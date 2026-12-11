@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Security.Claims;
@@ -38,6 +39,9 @@ app.MapGet("/", () => Results.Redirect("/account"));
 // Every console view is the same document; the script routes by path. Admin data comes only from /api/admin, which authorizes the owner.
 foreach (var view in AccountSite.Views) app.MapGet(view, (HttpContext context) => AccountSite.Page(context, app.Environment));
 app.MapGet("/api/auth/sso/account.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "account.js"));
+app.MapGet("/api/auth/sso/account.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-account.css"));
+app.MapGet("/api/auth/sso/common-ui-tokens.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-common-ui-tokens.css"));
+app.MapGet("/api/auth/sso/display-mode.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-display-mode.js"));
 app.MapGet("/assets/{file}", (string file, HttpContext context) => AccountSite.Asset(context, app.Environment, file));
 app.MapAdminConsole(access, applicationVersion);
 app.MapGet("/api/product/config", (HttpContext context, ProductConfigurationClient catalog) =>

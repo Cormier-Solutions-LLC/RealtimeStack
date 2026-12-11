@@ -9,6 +9,9 @@ public static class AccountSite
     private static readonly Dictionary<string, (string Path, string ContentType)> Assets = new(StringComparer.Ordinal)
     {
         ["account.js"] = ("wwwroot/account.js", "text/javascript; charset=utf-8"),
+        ["legacy-account.css"] = ("wwwroot/account.css", "text/css; charset=utf-8"),
+        ["legacy-common-ui-tokens.css"] = ("wwwroot/common-ui-tokens.css", "text/css; charset=utf-8"),
+        ["legacy-display-mode.js"] = ("wwwroot/display-mode.js", "text/javascript; charset=utf-8"),
         ["cui.js"] = ("wwwroot/assets/cui.js", "text/javascript; charset=utf-8"),
         ["display-mode.js"] = ("wwwroot/assets/display-mode.js", "text/javascript; charset=utf-8"),
         ["common-ui.css"] = ("wwwroot/assets/common-ui.css", "text/css; charset=utf-8"),
