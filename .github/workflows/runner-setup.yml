@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   setup:
-    runs-on: cormier-runners
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
