@@ -81,6 +81,7 @@ jobs:
         id: publish
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           load_output=$(docker load --input artifacts/realtimestack-gateway.tar.gz)
           source_ref=$(printf '%s\n' "$load_output" | sed -n 's/^Loaded image: //p' | tail -n 1)
@@ -99,11 +100,18 @@ jobs:
           test "$chart_version" = "$release_version"
           test "$chart_app_version" = "$release_version"
           test "$npm_version" = "$release_version"
-          previous_version=$(git show "${SOURCE_SHA}^:Directory.Build.props" | sed -n "s/.*<ApplicationVersion[^>]*>\([^<]*\)<\/ApplicationVersion>.*/\1/p")
           is_release=false
-          if [ "$previous_version" != "$release_version" ]; then
-            is_release=true
-          fi
+          # A release-fix commit may follow the version bump before CI succeeds.
+          release_status=$(curl --silent --show-error \
+            --output "${RUNNER_TEMP}/existing-release.json" --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${release_version}")
+          case "$release_status" in
+            200) ;;
+            404) is_release=true ;;
+            *) printf 'Unable to check existing release: HTTP %s\n' "$release_status" >&2; exit 1 ;;
+          esac
           docker tag "$source_ref" "$target_ref"
           docker push "$target_ref"
           if [ "$is_release" = 'true' ]; then
