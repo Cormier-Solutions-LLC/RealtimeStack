@@ -8,12 +8,12 @@ const {
   analyzeCiFailure, analyzeJob, buildCopilotRequest, classifyLog, failedJobs, priorRequests, sanitize,
 } = createRequire(import.meta.url)('../../scripts/ci-failure-autofix.cjs');
 
-test('workflow triggers only on failed CI runs and runs on RealtimeStack runners with trusted code', () => {
+test('workflow triggers only on failed CI runs and uses GitHub-hosted runners with trusted code', () => {
   const workflow = readFileSync(new URL('.github/workflows/ci-failure-autofix.yml', root), 'utf8');
   assert.match(workflow, /workflow_run:\n    workflows: \[RealtimeStack gateway CI\]\n    types: \[completed\]/);
   assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'failure'/);
   assert.match(workflow, /head_repository\.full_name == github\.repository/);
-  assert.match(workflow, /^    runs-on: cormier-runners$/m);
+  assert.match(workflow, /^    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /persist-credentials: false/);
   assert.doesNotMatch(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head/);
   assert.match(workflow, /github-token: \$\{\{ secrets\.CI_AUTOFIX_TOKEN \}\}/);

@@ -93,7 +93,7 @@
       "realtimestack.redis": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Contracts": "[2.0.3-beta, )",
+          "RealtimeStack.Contracts": "[2.0.4, )",
           "StackExchange.Redis": "[3.1.31, )"
         }
       }

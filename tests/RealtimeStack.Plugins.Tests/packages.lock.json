@@ -385,9 +385,9 @@
         "dependencies": {
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.18.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.18.0, )",
-          "RealtimeStack.Contracts": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Logging": "[2.0.3-beta, )",
-          "RealtimeStack.Redis": "[2.0.3-beta, )"
+          "RealtimeStack.Contracts": "[2.0.4, )",
+          "RealtimeStack.Plugins.Logging": "[2.0.4, )",
+          "RealtimeStack.Redis": "[2.0.4, )"
         }
       },
       "realtimestack.browser": {
@@ -396,29 +396,29 @@
       "realtimestack.client": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Contracts": "[2.0.3-beta, )"
+          "RealtimeStack.Contracts": "[2.0.4, )"
         }
       },
       "realtimestack.config": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.AspNetCore": "[2.0.3-beta, )",
-          "RealtimeStack.Browser": "[2.0.3-beta, )",
-          "RealtimeStack.Client": "[2.0.3-beta, )",
-          "RealtimeStack.Contracts": "[2.0.3-beta, )",
-          "RealtimeStack.HttpFallback": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.AzureSql": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.CockroachDb": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Db2": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.MariaDb": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.MySql": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Oracle": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.PostgreSql": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Snowflake": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.SqlServer": "[2.0.3-beta, )",
-          "RealtimeStack.Plugins.Sqlite": "[2.0.3-beta, )",
-          "RealtimeStack.Redis": "[2.0.3-beta, )"
+          "RealtimeStack.AspNetCore": "[2.0.4, )",
+          "RealtimeStack.Browser": "[2.0.4, )",
+          "RealtimeStack.Client": "[2.0.4, )",
+          "RealtimeStack.Contracts": "[2.0.4, )",
+          "RealtimeStack.HttpFallback": "[2.0.4, )",
+          "RealtimeStack.Plugins.AzureSql": "[2.0.4, )",
+          "RealtimeStack.Plugins.CockroachDb": "[2.0.4, )",
+          "RealtimeStack.Plugins.Db2": "[2.0.4, )",
+          "RealtimeStack.Plugins.MariaDb": "[2.0.4, )",
+          "RealtimeStack.Plugins.MySql": "[2.0.4, )",
+          "RealtimeStack.Plugins.Oracle": "[2.0.4, )",
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )",
+          "RealtimeStack.Plugins.PostgreSql": "[2.0.4, )",
+          "RealtimeStack.Plugins.Snowflake": "[2.0.4, )",
+          "RealtimeStack.Plugins.SqlServer": "[2.0.4, )",
+          "RealtimeStack.Plugins.Sqlite": "[2.0.4, )",
+          "RealtimeStack.Redis": "[2.0.4, )"
         }
       },
       "realtimestack.contracts": {
@@ -427,38 +427,38 @@
       "realtimestack.httpfallback": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.AspNetCore": "[2.0.3-beta, )"
+          "RealtimeStack.AspNetCore": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.azuresql": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.bugsnag": {
         "type": "Project",
         "dependencies": {
           "Bugsnag": "[4.1.1, 5.0.0)",
-          "RealtimeStack.Plugins.Logging": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Logging": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.cockroachdb": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.db2": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.log4net": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Logging": "[2.0.3-beta, )",
+          "RealtimeStack.Plugins.Logging": "[2.0.4, )",
           "log4net": "[3.5.0, 4.0.0)"
         }
       },
@@ -471,19 +471,19 @@
       "realtimestack.plugins.mariadb": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.mysql": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.oracle": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.persistence": {
@@ -492,38 +492,38 @@
       "realtimestack.plugins.postgresql": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.serilog": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Logging": "[2.0.3-beta, )",
+          "RealtimeStack.Plugins.Logging": "[2.0.4, )",
           "Serilog": "[4.4.0, 5.0.0)"
         }
       },
       "realtimestack.plugins.snowflake": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.sqlite": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.plugins.sqlserver": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Plugins.Persistence": "[2.0.3-beta, )"
+          "RealtimeStack.Plugins.Persistence": "[2.0.4, )"
         }
       },
       "realtimestack.redis": {
         "type": "Project",
         "dependencies": {
-          "RealtimeStack.Contracts": "[2.0.3-beta, )",
+          "RealtimeStack.Contracts": "[2.0.4, )",
           "StackExchange.Redis": "[3.1.31, )"
         }
       }

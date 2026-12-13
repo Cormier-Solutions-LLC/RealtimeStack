@@ -7,9 +7,9 @@
     Historical release notes, changelog entries, and files beneath refs are preserved.
     Use -WhatIf to inspect the complete file plan without writing anything.
 .EXAMPLE
-    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.3-beta -WhatIf
+    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.4 -WhatIf
 .EXAMPLE
-    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.3-beta
+    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.4
 #>
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
 param(

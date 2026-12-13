@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "pipelineVersion": "1.1.0",
   "package": "@realtimestack/client",
-  "version": "2.0.3-beta",
+  "version": "2.0.4",
   "defaults": {
     "development": "readable",
     "support": "readable",
@@ -39,29 +39,29 @@
         {
           "path": "readable/index.html",
           "bytes": 3181,
-          "gzipBytes": 1358,
-          "sha256": "884e411c8f1603cd662c9888017c078f27cf90a8fbfcfaf72e3dc2280211d435",
-          "integrity": "sha384-cb8/9r+oJtciYI6eek8TObvXUvvOYWBERVlr8drpr70La5X8aqLd/ZQmqN06OJP0"
+          "gzipBytes": 1359,
+          "sha256": "92f8b3e4108125a297a9fbdd7e60000b0ef4450ce145bcec96d548ee32b31b35",
+          "integrity": "sha384-Ow5wQ8zWcF7cLQ3mtnIou2ZqJFIhrTDYdxVk/+rI4g4R0L3DgLg6sdsuBCcVdOYT"
         },
         {
           "path": "readable/fallback.html",
           "bytes": 3181,
-          "gzipBytes": 1358,
-          "sha256": "884e411c8f1603cd662c9888017c078f27cf90a8fbfcfaf72e3dc2280211d435",
-          "integrity": "sha384-cb8/9r+oJtciYI6eek8TObvXUvvOYWBERVlr8drpr70La5X8aqLd/ZQmqN06OJP0"
+          "gzipBytes": 1359,
+          "sha256": "92f8b3e4108125a297a9fbdd7e60000b0ef4450ce145bcec96d548ee32b31b35",
+          "integrity": "sha384-Ow5wQ8zWcF7cLQ3mtnIou2ZqJFIhrTDYdxVk/+rI4g4R0L3DgLg6sdsuBCcVdOYT"
         },
         {
           "path": "readable/failover.html",
           "bytes": 3181,
-          "gzipBytes": 1358,
-          "sha256": "884e411c8f1603cd662c9888017c078f27cf90a8fbfcfaf72e3dc2280211d435",
-          "integrity": "sha384-cb8/9r+oJtciYI6eek8TObvXUvvOYWBERVlr8drpr70La5X8aqLd/ZQmqN06OJP0"
+          "gzipBytes": 1359,
+          "sha256": "92f8b3e4108125a297a9fbdd7e60000b0ef4450ce145bcec96d548ee32b31b35",
+          "integrity": "sha384-Ow5wQ8zWcF7cLQ3mtnIou2ZqJFIhrTDYdxVk/+rI4g4R0L3DgLg6sdsuBCcVdOYT"
         }
       ],
       "sdk": {
         "path": "realtimestack.iife.js",
-        "sha256": "809f5aedc93c1dce7b62059a930feda1f310fe58b7984a10da10aed7bbc36258",
-        "integrity": "sha384-E7e+5vrKRNi4Hs5julYzPlMGa6w9MboscwUnQXgJ9IMlSa+Xar7pWevbCxNXWAFh"
+        "sha256": "64ca681d31927549bea3d7e19961cb23845dc4ccf39a96a9aac4b9c47ffd2353",
+        "integrity": "sha384-gB7gt0ft3fY+IiL0Bp+zXOSp6oYKuDPBPJ/O1g/FARn3YcRcUhwUoJE/SnXX+UPd"
       }
     },
     "optimized": {
@@ -83,23 +83,23 @@
         {
           "path": "optimized/index.html",
           "bytes": 2981,
-          "gzipBytes": 1344,
-          "sha256": "d7f79e1c661599a0080073ec620d404f5f37d12333d1f0ef1267399f266a3fa0",
-          "integrity": "sha384-tAn9QuZezogQcgOKzRAcv7RqaCFzycVhx3AiGLDtSmy4KHcYwpia1fvZJ5YEcw28"
+          "gzipBytes": 1345,
+          "sha256": "97a43d525267caba18c380c649c3f6ec8daa38a5191fdc5e07a5a8e8ee061288",
+          "integrity": "sha384-q/QDa5vpXubCbi6JxPzqOZVPGUZqOSacy38Sfn9qClM/ctITc05BovLK56J5YnNt"
         },
         {
           "path": "optimized/fallback.html",
           "bytes": 2981,
-          "gzipBytes": 1344,
-          "sha256": "d7f79e1c661599a0080073ec620d404f5f37d12333d1f0ef1267399f266a3fa0",
-          "integrity": "sha384-tAn9QuZezogQcgOKzRAcv7RqaCFzycVhx3AiGLDtSmy4KHcYwpia1fvZJ5YEcw28"
+          "gzipBytes": 1345,
+          "sha256": "97a43d525267caba18c380c649c3f6ec8daa38a5191fdc5e07a5a8e8ee061288",
+          "integrity": "sha384-q/QDa5vpXubCbi6JxPzqOZVPGUZqOSacy38Sfn9qClM/ctITc05BovLK56J5YnNt"
         },
         {
           "path": "optimized/failover.html",
           "bytes": 2981,
-          "gzipBytes": 1344,
-          "sha256": "d7f79e1c661599a0080073ec620d404f5f37d12333d1f0ef1267399f266a3fa0",
-          "integrity": "sha384-tAn9QuZezogQcgOKzRAcv7RqaCFzycVhx3AiGLDtSmy4KHcYwpia1fvZJ5YEcw28"
+          "gzipBytes": 1345,
+          "sha256": "97a43d525267caba18c380c649c3f6ec8daa38a5191fdc5e07a5a8e8ee061288",
+          "integrity": "sha384-q/QDa5vpXubCbi6JxPzqOZVPGUZqOSacy38Sfn9qClM/ctITc05BovLK56J5YnNt"
         },
         {
           "path": "source-maps/optimized/app.css.map",
@@ -118,8 +118,8 @@
       ],
       "sdk": {
         "path": "realtimestack.iife.min.js",
-        "sha256": "d5ad9193bb240b68ecfbe69ac92118cd6188b137bf59febae618b22d3b69b611",
-        "integrity": "sha384-e0C9y7Db+OdVEhEKlkm0K8lQFobyb7B2ww1epvKHp2GvPRLU/XPTl5nVUeB0CMXP"
+        "sha256": "8844b7e34e4ceb581882c55d0fb92ff3b8aaf355fceaa2d581566f4e11d64a24",
+        "integrity": "sha384-l557xsgiel5A0p38Bh4f7np64bi2kbzUZDfNd44YwMQ+FJcRDaH+QS1yknx3wum4"
       }
     }
   },

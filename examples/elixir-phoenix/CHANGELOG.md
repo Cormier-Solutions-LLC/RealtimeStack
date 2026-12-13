@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.4 - 2026-12-12
+
+- See the coordinated release notes in `docs/release-notes/2.0.4.md`.
+
 ## 2.0.3-beta - 2026-11-07
 
 - See the coordinated release notes in `docs/release-notes/2.0.3-beta.md`.
