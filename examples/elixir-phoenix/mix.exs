@@ -17,13 +17,13 @@ defmodule RealtimeStackExample.MixProject do
 
   defp deps do
     [
-      {:phoenix, "1.8.17"},
-      {:plug, "1.20.4"},
+      {:phoenix, "1.8.18"},
+      {:plug, "1.20.6"},
       {:bandit, "1.14.1"},
-      {:redix, "1.9.1"},
-      {:req, "0.7.4"},
+      {:redix, "1.9.2"},
+      {:req, "0.7.5"},
       {:mint_web_socket, "1.0.6"},
-      {:castore, "1.0.21"},
+      {:castore, "1.0.22"},
       {:websock_adapter, "0.6.0"},
       {:jason, "1.4.5"}
     ]
