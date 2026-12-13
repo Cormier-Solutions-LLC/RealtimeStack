@@ -10,7 +10,7 @@
     <PublishAot>true</PublishAot>
     <ContainerRepository Condition="'$(ContainerRepository)' == ''">realtimestack-gateway</ContainerRepository>
     <ContainerImageTags>$(ContainerVersion)</ContainerImageTags>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime-deps:10.0.16-resolute-chiseled@sha256:ad17f50c7d2e73e0e2d852442d78b0edf74618c63bf91d00cc73e16d5e96d56f</ContainerBaseImage>
     <ContainerUser>1654</ContainerUser>
     <ContainerPort>8080</ContainerPort>
   </PropertyGroup>
