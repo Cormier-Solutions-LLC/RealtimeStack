@@ -42,6 +42,7 @@ app.MapGet("/api/auth/sso/account.js", (HttpContext context) => AccountSite.Asse
 app.MapGet("/api/auth/sso/account.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-account.css"));
 app.MapGet("/api/auth/sso/common-ui-tokens.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-common-ui-tokens.css"));
 app.MapGet("/api/auth/sso/display-mode.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-display-mode.js"));
+app.MapGet("/favicon.ico", (HttpContext context) => AccountSite.Asset(context, app.Environment, "favicon.ico"));
 app.MapGet("/assets/{file}", (string file, HttpContext context) => AccountSite.Asset(context, app.Environment, file));
 app.MapAdminConsole(access, applicationVersion);
 app.MapGet("/api/product/config", (HttpContext context, ProductConfigurationClient catalog) =>
