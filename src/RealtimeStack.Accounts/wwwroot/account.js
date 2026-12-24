@@ -46,7 +46,7 @@ function renderSignedOut(message) {
   let login = session?.configured ? new URL(session.loginUrl, location.href) : null;
   if (login && login.origin !== location.origin) { login = null; message = 'The sign-in address could not be verified.'; }
   document.body.replaceChildren(h('main', { className: 'cui-auth', id: 'main' }, h('div', { className: 'cui-auth__card' },
-    h('span', { className: 'cui-auth__brand' }, h('span', { className: 'cui-sidebar__mark', 'aria-hidden': 'true' }, 'RS'), 'RealtimeStack'),
+    h('span', { className: 'cui-auth__brand' }, h('span', { className: 'cui-sidebar__mark', 'aria-hidden': 'true' }, 'RTS'), 'RealtimeStack'),
     h('h1', { className: 'cui-auth__title' }, 'Your account and registration'),
     h('p', { className: 'cui-muted' }, 'Free and open source. Register this installation with your Universal Access Management account. Registration has no charges or resource limits.'),
     message && alert(message, 'warning'),
@@ -270,7 +270,7 @@ async function start() {
   if (!session.authenticated) { renderSignedOut(); return; }
   shell = createAppShell({
     brand: 'RealtimeStack',
-    mark: 'RS',
+    mark: 'RTS',
     homeHref: '/account',
     onNavigate: href => { if (href !== location.pathname) history.pushState(null, '', href); route(); },
   });
