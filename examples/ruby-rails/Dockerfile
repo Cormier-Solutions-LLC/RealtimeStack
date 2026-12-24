@@ -1,5 +1,5 @@
 ARG RUBY_IMAGE=ruby:4.0.6-alpine3.24@sha256:6ec7aeb4f3f0b67a21fb73a83fc20a4055696e64b933229f68ec805a3de38fcc
-ARG GO_IMAGE=golang:1.27.3-alpine@sha256:d200d2dd76b03a99b52651fd1325aff7dcd35422c35c01bac56571b0507f3deb
+ARG GO_IMAGE=golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
 FROM ${RUBY_IMAGE} AS dependencies
 RUN apk add --no-cache build-base yaml-dev
 RUN gem install bundler -v 4.0.20 --no-document
