@@ -18,7 +18,7 @@ defmodule RealtimeStackExample.MixProject do
   defp deps do
     [
       {:phoenix, "1.8.18"},
-      {:plug, "1.20.6"},
+      {:plug, "1.21.0"},
       {:bandit, "1.14.1"},
       {:redix, "1.9.2"},
       {:req, "0.7.5"},
