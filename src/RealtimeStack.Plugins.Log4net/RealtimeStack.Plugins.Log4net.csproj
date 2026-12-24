@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RealtimeStack.Plugins.Logging/RealtimeStack.Plugins.Logging.csproj" />
-    <PackageReference Include="log4net" Version="[3.5.0,4.0.0)" />
+    <PackageReference Include="log4net" Version="[3.6.0,4.0.0)" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>
