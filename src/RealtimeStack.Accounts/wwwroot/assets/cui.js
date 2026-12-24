@@ -130,10 +130,10 @@ export const releaseLabel = (server, version) => `${serverLabel(server)} / v${St
 
 function sidebarMeta(server, version) {
   const status = server?.status ?? 'online';
-  const statusText = status === 'online' ? 'Online' : status === 'degraded' ? 'Degraded' : 'Offline';
+  const statusText = status === 'online' ? 'All connections good' : status === 'degraded' ? 'Connection issue' : 'Offline';
   const tooltip = [version && `${version.name} v${String(version.version).replace(/^v/, '')}`, server && `${serverLabel(server)} server${server.host ? ` · ${server.host}` : ''} · ${statusText}`].filter(Boolean).join('\n');
   return h('div', { className: 'cui-sidebar__meta', 'data-infrastructure': server?.infrastructure, 'data-status': server ? status : undefined, role: 'status', title: tooltip },
-    server && h('span', { className: 'cui-server-status__dot', 'aria-hidden': 'true' }),
+    server && h('span', { className: 'cui-server-status__dot', title: statusText, 'aria-hidden': 'true' }),
     h('span', { className: 'cui-sidebar__meta-text' }, version ? releaseLabel(server, version.version) : serverLabel(server), server && h('span', { className: 'cui-sr-only' }, `, ${statusText}`)));
 }
 
@@ -246,7 +246,11 @@ export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
       const groupId = `cui-nav-${section.id}`;
       return h('nav', { className: 'cui-nav', 'aria-label': section.label },
         h('button', { type: 'button', className: 'cui-nav__label cui-nav__toggle', 'aria-expanded': String(open), 'aria-controls': groupId, 'data-current': section.items.some(item => item.id === current) ? 'true' : undefined,
-          onClick: () => { openGroup = openGroup === section.id ? null : section.id; renderNav(); } }, h('span', { className: 'cui-nav__text' }, section.label)),
+          onClick: () => {
+            openGroup = open ? null : section.id;
+            renderNav();
+            if (!open) navHost.querySelector('.cui-nav__group:not([hidden]) .cui-nav__item')?.click();
+          } }, h('span', { className: 'cui-nav__text' }, section.label)),
         h('div', { className: 'cui-nav__group', id: groupId, hidden: !open }, section.items.map(renderItem)));
     })));
   }
