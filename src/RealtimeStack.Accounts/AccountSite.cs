@@ -18,6 +18,7 @@ public static class AccountSite
         ["cui.js"] = ("wwwroot/assets/cui.js", "text/javascript; charset=utf-8"),
         ["display-mode.js"] = ("wwwroot/assets/display-mode.js", "text/javascript; charset=utf-8"),
         ["common-ui.css"] = ("wwwroot/assets/common-ui.css", "text/css; charset=utf-8"),
+        ["theme.css"] = ("wwwroot/assets/theme.css", "text/css; charset=utf-8"),
         ["account.css"] = ("wwwroot/assets/account.css", "text/css; charset=utf-8"),
     };
 
