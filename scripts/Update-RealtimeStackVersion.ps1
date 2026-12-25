@@ -7,15 +7,14 @@
     Historical release notes, changelog entries, and files beneath refs are preserved.
     Use -WhatIf to inspect the complete file plan without writing anything.
 .EXAMPLE
-    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.4 -WhatIf
+    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2026.01.01-12-00-00 -WhatIf
 .EXAMPLE
-    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2.0.4
+    ./scripts/Update-RealtimeStackVersion.ps1 -Version 2026.01.01-12-00-00
 #>
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
 param(
-    [Parameter(Mandatory)]
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$')]
-    [string]$Version,
+    [string]$Version = [DateTime]::UtcNow.ToString('yyyy.MM.dd-HH-mm-ss', [Globalization.CultureInfo]::InvariantCulture),
 
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$')]
     [string]$PreviousVersion,
@@ -106,13 +105,18 @@ function Set-TextFile {
     [IO.File]::WriteAllText($Path, $Content, $utf8NoBom)
 }
 
+# Keep the public UTC label independent of the coordinated npm, NuGet, Helm and Python fields.
+$timestamp = $Version
+$date = [DateTime]::ParseExact($timestamp, 'yyyy.MM.dd-HH-mm-ss', [Globalization.CultureInfo]::InvariantCulture)
+$Version = '{0}.{1}.{2}' -f $date.Year, ($date.Month*100+$date.Day), ($date.Hour*10000+$date.Minute*100+$date.Second)
+$assembly = '{0}.{1}.{2}.{3}' -f $date.Year, ($date.Month*100+$date.Day), ($date.Hour*100+$date.Minute), $date.Second
 $currentVersion = Get-CoordinatedVersion
 if (-not [string]::IsNullOrWhiteSpace($PreviousVersion) -and
     -not [StringComparer]::Ordinal.Equals($PreviousVersion, $currentVersion)) {
     throw "PreviousVersion '$PreviousVersion' does not match the coordinated version '$currentVersion'."
 }
 if ([StringComparer]::Ordinal.Equals($Version, $currentVersion)) {
-    throw "Version already equals '$Version'. Supply a new semantic version."
+    throw "Version already equals '$Version'. Supply a later UTC timestamp."
 }
 
 $releaseNotesRelativePath = "docs/release-notes/${Version}.md"
@@ -180,6 +184,12 @@ foreach ($relativePath in $versionFiles) {
     }
 }
 
+if ($PSCmdlet.ShouldProcess('Directory.Build.props', 'Update release and Windows metadata')) {
+    $content = [IO.File]::ReadAllText($propsPath)
+    $content = $content -replace '<InformationalVersion>[^<]+</InformationalVersion>', "<InformationalVersion>$timestamp</InformationalVersion>"
+    $content = $content -replace '<AssemblyVersion>[^<]+</AssemblyVersion>', "<AssemblyVersion>$assembly</AssemblyVersion>"
+    Set-TextFile $propsPath $content
+}
 if ($PSCmdlet.ShouldProcess($pythonLockRelativePath, "Replace Python project version $currentPythonVersion with $targetPythonVersion")) {
     Set-TextFile -Path $pythonLockPath -Content $updatedPythonLockContent
 }

@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.realtimestack.examples"
-version = "2.0.4"
+version = "2026.1225.192913"
 
 repositories { mavenCentral() }
 

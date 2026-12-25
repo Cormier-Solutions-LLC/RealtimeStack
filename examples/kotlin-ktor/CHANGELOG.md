@@ -2,6 +2,10 @@
 
 Operator-visible features, fixes, security/configuration changes, breaking behavior, and required actions are recorded here.
 
+## 2026.1225.192913 - 2026-12-25
+
+- See the coordinated release notes in `docs/release-notes/2026.1225.192913.md`.
+
 ## 2.0.4 - 2026-12-12
 
 - See the coordinated release notes in `docs/release-notes/2.0.4.md`.

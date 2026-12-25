@@ -43,7 +43,7 @@ export default defineConfig({
       },
     },
     {
-      command: "java -jar target/java-spring-boot-2.0.4.jar",
+      command: "java -jar target/java-spring-boot-2026.1225.192913.jar",
       cwd: resolve(repositoryRoot, "examples/java-spring-boot"),
       url: `${frontendOrigin}/health`,
       timeout: 60_000,

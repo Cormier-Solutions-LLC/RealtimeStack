@@ -4,7 +4,7 @@ defmodule RealtimeStackExample.MixProject do
   def project do
     [
       app: :realtimestack_example,
-      version: "2.0.4",
+      version: "2026.1225.192913",
       elixir: "~> 1.20.4",
       start_permanent: Mix.env() == :prod,
       deps: deps()

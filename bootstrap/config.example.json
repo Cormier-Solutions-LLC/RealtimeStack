@@ -10,7 +10,7 @@
   },
   "image": {
     "repository": "registry.example.com/realtimestack/realtimestack-gateway",
-    "tag": "2.0.4",
+    "tag": "2026.1225.192913",
     "digest": "",
     "pullPolicy": "IfNotPresent",
     "pullSecretName": ""

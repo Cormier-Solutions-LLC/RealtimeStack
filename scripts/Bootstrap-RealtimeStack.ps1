@@ -35,7 +35,7 @@
     Reports planned external operations without running restore or build.
 
 .NOTES
-    Version: 2.0.4
+    Version: 2026.1225.192913
     Project: RealtimeStack Gateway
     Requires: PowerShell 7.x, .NET SDK 10.x, Git
     Output: .logs/Bootstrap-RealtimeStack-<timestamp>.log

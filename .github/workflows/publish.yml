@@ -100,13 +100,16 @@ jobs:
           test "$chart_version" = "$release_version"
           test "$chart_app_version" = "$release_version"
           test "$npm_version" = "$release_version"
+          release_tag=$(sed -n 's:.*<InformationalVersion>\([^<]*\)</InformationalVersion>.*:\1:p' Directory.Build.props)
+          test -n "$release_tag"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
           is_release=false
           # A release-fix commit may follow the version bump before CI succeeds.
           release_status=$(curl --silent --show-error \
             --output "${RUNNER_TEMP}/existing-release.json" --write-out '%{http_code}' \
             --header "Authorization: Bearer ${GH_TOKEN}" \
             --header 'Accept: application/vnd.github+json' \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${release_version}")
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${release_tag}")
           case "$release_status" in
             200) ;;
             404) is_release=true ;;
@@ -153,9 +156,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ steps.publish.outputs.release_version }}
+          RELEASE_TAG: ${{ steps.publish.outputs.release_tag }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          tag="${RELEASE_VERSION}"
+          tag="$RELEASE_TAG"
           chart="artifacts/realtimestack-gateway-${RELEASE_VERSION}.tgz"
           notes="docs/release-notes/${RELEASE_VERSION}.md"
           test -f "$chart"
@@ -184,7 +188,7 @@ jobs:
             fi
             gh release create "$tag" "$chart" artifacts/release-manifest.json \
               --target "$SOURCE_SHA" \
-              --title "RealtimeStack ${RELEASE_VERSION}" \
+              --title "RealtimeStack ${RELEASE_TAG}" \
               --notes-file "$notes" \
               "${release_flags[@]}"
           fi

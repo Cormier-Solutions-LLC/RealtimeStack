@@ -1,13 +1,13 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')]
-    [string]$AspNetCoreIntegrationVersion = '2.0.4',
+    [string]$AspNetCoreIntegrationVersion = '2026.1225.192913',
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')]
-    [string]$HttpFallbackVersion = '2.0.4',
+    [string]$HttpFallbackVersion = '2026.1225.192913',
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')]
-    [string]$ContractsVersion = '2.0.4',
+    [string]$ContractsVersion = '2026.1225.192913',
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')]
-    [string]$RedisAdapterVersion = '2.0.4',
+    [string]$RedisAdapterVersion = '2026.1225.192913',
     [string]$PackageSource,
     [string]$UpstreamPackageSource = $env:NUGET_UPSTREAM_SOURCE
 )

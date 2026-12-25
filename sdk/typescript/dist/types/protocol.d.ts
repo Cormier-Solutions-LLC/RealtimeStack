@@ -1,4 +1,4 @@
-export declare const SDK_VERSION: "2.0.4";
+export declare const SDK_VERSION: "2026.1225.192913";
 export declare const PROTOCOL_VERSION: "1.0";
 export declare const WEBSOCKET_SUBPROTOCOL: "realtimestack.v1";
 export declare const messageTypes: {

@@ -7,7 +7,7 @@
   "profiles": {
     "readable": {
       "bytes": 18074,
-      "gzipBytes": 6785
+      "gzipBytes": 6800
     },
     "optimized": {
       "bytes": 14715,

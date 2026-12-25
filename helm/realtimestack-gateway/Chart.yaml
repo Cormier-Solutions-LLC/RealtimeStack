@@ -5,8 +5,8 @@ home: https://github.com/Cormier-Solutions-LLC/RealtimeStack
 sources:
   - https://github.com/Cormier-Solutions-LLC/RealtimeStack
 type: application
-version: 2.0.4
-appVersion: "2.0.4"
+version: 2026.1225.192913
+appVersion: "2026.1225.192913"
 kubeVersion: ">=1.29.0-0"
 annotations:
   realtimestack.example/redis-chart: "oci://registry-1.docker.io/bitnamicharts/redis@23.1.1"

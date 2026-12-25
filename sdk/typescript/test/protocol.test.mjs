@@ -18,7 +18,7 @@ const fixtureNow = new Date("2026-08-30T17:00:30.000Z");
 test("language-neutral fixtures match the exported protocol identity", () => {
   assert.equal(fixtures.protocolVersion, PROTOCOL_VERSION);
   assert.equal(fixtures.subprotocol, WEBSOCKET_SUBPROTOCOL);
-  assert.equal(SDK_VERSION, "2.0.4");
+  assert.equal(SDK_VERSION, "2026.1225.192913");
 });
 
 test("all golden client and server envelopes validate", () => {
