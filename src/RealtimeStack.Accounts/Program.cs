@@ -20,6 +20,9 @@ builder.Services.AddSingleton<ProductConfigurationClient>();
 builder.Services.AddHttpClient(GatewayDiagnosticsClient.HttpClientName, client => { client.Timeout = TimeSpan.FromSeconds(10); client.MaxResponseContentBufferSize = 1024 * 1024; }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<GatewayDiagnosticsClient>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ProductConfigurationClient>());
+builder.Services.AddHttpClient(AboutPage.HttpClientName, client => { client.Timeout = TimeSpan.FromSeconds(10); client.MaxResponseContentBufferSize = 256 * 1024; }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<AboutPage>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<AboutPage>());
 var licensingOrigin = builder.Configuration["Licensing:Origin"]?.TrimEnd('/') ?? "";
 var installationId = builder.Configuration["Registration:InstallationId"] ?? "";
 var deploymentType = builder.Configuration["Registration:DeploymentType"] ?? "";
@@ -42,6 +45,7 @@ app.MapGet("/api/auth/sso/account.js", (HttpContext context) => AccountSite.Asse
 app.MapGet("/api/auth/sso/account.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-account.css"));
 app.MapGet("/api/auth/sso/common-ui-tokens.css", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-common-ui-tokens.css"));
 app.MapGet("/api/auth/sso/display-mode.js", (HttpContext context) => AccountSite.Asset(context, app.Environment, "legacy-display-mode.js"));
+app.MapGet("/about", AboutPage.Page);
 app.MapGet("/favicon.ico", (HttpContext context) => AccountSite.Asset(context, app.Environment, "favicon.ico"));
 app.MapGet("/assets/{file}", (string file, HttpContext context) => AccountSite.Asset(context, app.Environment, file));
 app.MapAdminConsole(access, applicationVersion);
