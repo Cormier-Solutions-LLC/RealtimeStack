@@ -19,7 +19,10 @@ RUN go mod init caddy-build \
     && go get github.com/go-jose/go-jose/v3@0e502b87c7aa651155b11ae8e195ec33ce10230a github.com/go-jose/go-jose/v4@v4.1.8 golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 go build -o /out/caddy github.com/caddyserver/caddy/v2/cmd/caddy
 FROM ${SWIFT_RUNTIME_IMAGE}
-RUN apt-get update \
+# Change the date to rebuild this layer instead of reusing cached, outdated packages.
+ARG APT_REFRESH=2026-12-25
+RUN echo "Packages as of ${APT_REFRESH}" \
+    && apt-get update \
     && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends curl tini=0.19.0-1 \
     && apt-get purge --yes --allow-remove-essential apt libapt-pkg6.0t64 \
