@@ -128,13 +128,14 @@ export function serverInfrastructure(hostname) {
 export const serverLabel = server => server?.label ?? (server?.infrastructure === 'local' ? 'Internal' : 'Public');
 export const releaseLabel = (server, version) => `${serverLabel(server)} / v${String(version).replace(/^v/, '')}`;
 
-function sidebarMeta(server, version) {
+function sidebarMeta(server, version, railButton) {
   const status = server?.status ?? 'online';
   const statusText = status === 'online' ? 'All connections good' : status === 'degraded' ? 'Connection issue' : 'Offline';
   const tooltip = [version && `${version.name} v${String(version.version).replace(/^v/, '')}`, server && `${serverLabel(server)} server${server.host ? ` · ${server.host}` : ''} · ${statusText}`].filter(Boolean).join('\n');
-  return h('div', { className: 'cui-sidebar__meta', 'data-infrastructure': server?.infrastructure, 'data-status': server ? status : undefined, role: 'status', title: tooltip },
+  return h('div', { className: 'cui-sidebar__meta', 'data-infrastructure': server?.infrastructure, 'data-status': server ? status : undefined, title: tooltip },
     server && h('span', { className: 'cui-server-status__dot', title: statusText, 'aria-hidden': 'true' }),
-    h('span', { className: 'cui-sidebar__meta-text' }, version ? releaseLabel(server, version.version) : serverLabel(server), server && h('span', { className: 'cui-sr-only' }, `, ${statusText}`)));
+    h('span', { className: 'cui-sidebar__meta-text', role: 'status' }, version ? releaseLabel(server, version.version) : serverLabel(server), server && h('span', { className: 'cui-sr-only' }, `, ${statusText}`)),
+    railButton);
 }
 
 /* ── Account menu ────────────────────────────────────────── */
@@ -180,7 +181,7 @@ function accountMenu({ name, detail, editHref, source, onSignOut, menu = [] }) {
 
 /**
  * Sidebar shell that owns the viewport: navigation scrolls on its own above the
- * locked dock (Collapse, account menu, release panel); content scrolls in its pane.
+ * locked dock (account menu, release panel with the collapse arrow); content scrolls in its pane.
  */
 export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
   document.documentElement.classList.add('cui-viewport');
@@ -193,14 +194,14 @@ export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
   let state = { sections: [], current: '' };
 
   const navHost = h('div', { className: 'cui-sidebar__nav' });
-  const railButton = h('button', { type: 'button', className: 'cui-btn cui-btn--ghost cui-btn--sm cui-rail-toggle' });
+  const railButton = h('button', { type: 'button', className: 'cui-btn cui-btn--ghost cui-btn--sm cui-btn--icon cui-rail-toggle' });
   const accountHost = h('div', { style: { display: 'contents' } });
-  const metaHost = h('div', { style: { display: 'contents' } });
+  const metaHost = h('div', { style: { display: 'contents' } }, h('div', { className: 'cui-sidebar__meta' }, railButton));
   const sidebar = h('aside', { className: 'cui-sidebar', id: sidebarId, 'aria-label': 'Application' },
     h('a', { className: 'cui-sidebar__brand', href: homeHref, title: brand, onClick: event => navigate(event, homeHref) },
       h('span', { className: 'cui-sidebar__mark', 'aria-hidden': 'true' }, mark), h('span', { className: 'cui-sidebar__brand-text' }, brand)),
     navHost,
-    h('div', { className: 'cui-sidebar__dock' }, railButton, accountHost, metaHost));
+    h('div', { className: 'cui-sidebar__dock' }, accountHost, metaHost));
   const menuButton = h('button', { type: 'button', className: 'cui-btn cui-btn--ghost cui-btn--icon cui-menu-toggle', 'aria-controls': sidebarId, 'aria-expanded': 'false', 'aria-label': 'Open navigation' },
     h('span', { className: 'cui-menu-toggle__bars', 'aria-hidden': 'true' }));
   const titleNode = h('span', { className: 'cui-topbar__title' });
@@ -224,7 +225,7 @@ export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
     railButton.setAttribute('aria-pressed', String(collapsed));
     railButton.setAttribute('aria-label', label);
     railButton.title = label;
-    railButton.replaceChildren(h('span', { 'aria-hidden': 'true' }, collapsed ? '»' : '«'), h('span', { className: 'cui-nav__text' }, collapsed ? 'Expand' : 'Collapse'));
+    railButton.replaceChildren(h('span', { 'aria-hidden': 'true' }, collapsed ? '»' : '«'));
   }
   function navigate(event, href) {
     setOpen(false);
@@ -279,7 +280,7 @@ export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
       content.parentElement.scrollTop = 0;
     },
     setAccount(account) { accountHost.replaceChildren(account ? accountMenu(account) : ''); },
-    setRelease(server, version) { metaHost.replaceChildren(sidebarMeta(server, version)); },
+    setRelease(server, version) { metaHost.replaceChildren(sidebarMeta(server, version, railButton)); },
   };
 }
 
