@@ -128,12 +128,12 @@ public static partial class AdminConsole
 
     public static void MapAdminConsole(this WebApplication app, AccountsAccessOptions access, string applicationVersion)
     {
-        app.MapGet("/api/product/release", (HttpContext context) =>
+        app.MapGet("/api/product/release", (HttpContext context, AboutPage about) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             var infrastructure = app.Configuration["Release:Infrastructure"] is "public" or "internal" ? app.Configuration["Release:Infrastructure"] : null;
             var signedIn = access.Enabled && AccountsAccess.ValidIdentity(context.User, access.Authority);
-            return Results.Json(new { name = "RealtimeStack", version = signedIn ? applicationVersion : null, infrastructure });
+            return Results.Json(new { name = "RealtimeStack", version = signedIn ? applicationVersion : null, infrastructure, aboutUrl = about.Html is null ? null : "/about" });
         });
 
         var admin = app.MapGroup("/api/admin").AddEndpointFilter(async (context, next) =>
