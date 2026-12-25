@@ -52,6 +52,7 @@ function renderSignedOut(message) {
     message && alert(message, 'warning'),
     login ? h('a', { className: 'cui-btn cui-btn--primary cui-btn--block', href: login.href }, 'Sign in with Universal Access Management')
       : alert('Account registration has not been configured for this installation.', 'info'),
+    release.aboutUrl && h('p', null, h('a', { href: release.aboutUrl }, 'About and pricing')),
     h('p', { className: 'cui-auth__footer' }, release.version ? `${server().infrastructure === 'local' ? 'Internal' : 'Public'} / v${release.version}` : server().infrastructure === 'local' ? 'Internal' : 'Public'))));
 }
 
@@ -284,6 +285,7 @@ async function start() {
     menu: [
       session.adminAccountsUrl && { id: 'accounts', label: 'Manage accounts', href: session.adminAccountsUrl, external: true },
       session.integrationsUrl && { id: 'integrations', label: 'Shared integrations', href: session.integrationsUrl, external: true },
+      release.aboutUrl && { id: 'about', label: 'About and pricing', href: release.aboutUrl },
     ].filter(Boolean),
   });
   shell.setRelease(server(), release.version ? { name: release.name, version: release.version } : undefined);

@@ -32,6 +32,7 @@ namespace or client secret is compiled into the service.
 | `Licensing__Origin` | Exact HTTPS LicensingServer origin |
 | `ProductConfiguration__Url` | HTTPS `/v1/products/realtime/config` endpoint |
 | `ProductConfiguration__PollSeconds` | 30–600; default 60 |
+| `About__Url` | Optional HTTPS address of the About page in a Common.UI service, for example `https://ui.example/v1/public/about/realtimestack` |
 | `Registration__InstallationId` | Stable installation ID, 8–128 characters; retain across upgrades |
 | `Registration__DeploymentType` | `kubernetes`, `docker`, `linux` or `windows` |
 | `Registration__ApplicationVersion` | Deployed gateway version |
@@ -87,6 +88,12 @@ modules in `wwwroot` need no build step. `wwwroot/assets/common-ui.css` and
 `@cormier-solutions-llc/ui-css` and `@cormier-solutions-llc/ui-theme-client` 0.11.0
 packages and served from this origin with a `default-src 'none'` CSP; nothing
 loads cross-origin. Replace both files together when Common.UI releases.
+
+With `About__Url` set, `/about` is a public page that says what RealtimeStack is,
+who it is for, why use it and what it costs, with a link to request access. The
+site reads it every hour, keeps the last good copy and links it from the account
+menu and the signed-out page. `wwwroot/assets/about.css` is its part of
+Common.UI 0.18.0. The Accounts pod needs egress to that address.
 
 Every signed-in user sees **Account** (registration, Access profile link and
 display mode). The signed Boolean central God is the installation owner and also sees:
