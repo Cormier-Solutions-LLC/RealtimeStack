@@ -82,12 +82,13 @@ The account page links to Access `/account`; only signed God receives
 
 ## Console and owner pages
 
-The account site uses the Common.UI 0.11.0 shell. `account.html` and the plain ES
+The account site uses the Common.UI 0.19.0 shell. `account.html` and the plain ES
 modules in `wwwroot` need no build step. `wwwroot/assets/common-ui.css` and
 `display-mode.js` are copied unchanged from the published
-`@cormier-solutions-llc/ui-css` and `@cormier-solutions-llc/ui-theme-client` 0.11.0
+`@cormier-solutions-llc/ui-css` and `@cormier-solutions-llc/ui-theme-client` 0.19.0
 packages and served from this origin with a `default-src 'none'` CSP; nothing
-loads cross-origin. Replace both files together when Common.UI releases.
+loads cross-origin. Replace both files together when Common.UI releases. The logo is
+part of `theme.css`, and `favicon.ico` comes from `brand/redis-realtime` in Common.UI.
 
 With `About__Url` set, `/about` is a public page that says what RealtimeStack is,
 who it is for, why use it and what it costs, with a link to request access. The
