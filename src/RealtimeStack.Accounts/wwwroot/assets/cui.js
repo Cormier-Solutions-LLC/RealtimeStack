@@ -221,7 +221,7 @@ export function createAppShell({ brand, mark, homeHref = '/', onNavigate }) {
   function syncRail() {
     const collapsed = choice ?? railQuery.matches;
     root.dataset.navCollapsed = String(collapsed);
-    const label = collapsed ? 'Keep sidebar expanded' : 'Collapse sidebar';
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     railButton.setAttribute('aria-pressed', String(collapsed));
     railButton.setAttribute('aria-label', label);
     railButton.title = label;
