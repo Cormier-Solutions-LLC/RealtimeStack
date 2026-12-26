@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <UseAppHost>false</UseAppHost>
+    <AssemblyName>realtime</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>realtimestack</ToolCommandName>
+    <PackageId>Portfolio.Cli.realtime</PackageId>
+    <PackageVersion>0.1.0-local.3</PackageVersion>
+    <SelfContained>false</SelfContained>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RestoreAdditionalProjectSources Condition="'$(CliHostFeed)' != ''">$(CliHostFeed);$(RestoreAdditionalProjectSources)</RestoreAdditionalProjectSources>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <IncludeSymbols>false</IncludeSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="Cormier.Common.CliHost" Version="[1.0.0-local.2]" />
+    <ProjectReference Include="../../src/RealtimeStack.Contracts/RealtimeStack.Contracts.csproj" />
+  </ItemGroup>
+</Project>
