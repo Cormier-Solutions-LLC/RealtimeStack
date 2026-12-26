@@ -93,6 +93,8 @@ Application, container, NuGet package, npm package, Helm chart, scripts, and ref
 
 ## Clients and protocol
 
+The [portable CLI](portable-cli/realtime/README.md) uses the .NET client for ticketed connection, route delivery and reconnect checks. It can also read gateway readiness and drain status.
+
 The TypeScript client produces deterministic ESM and direct-browser IIFE artifacts, readable and optimized web profiles, declarations, source maps, and integrity metadata. The .NET client targets .NET Standard 2.0. Both clients implement the versioned envelope, single-use ticket flow, bounded command handling, heartbeats, reconnect with fresh authentication, and duplicate-free subscription restoration.
 
 Start with the [wire protocol](docs/protocol.md), [TypeScript SDK guide](docs/typescript-sdk.md), [.NET client guide](src/RealtimeStack.Client/README.md), and [optimized-assets guide](docs/optimized-assets.md). Applications embedding the gateway should use the [ASP.NET Core package guide](src/RealtimeStack.AspNetCore/README.md) and [minimal host example](examples/aspnet-core/README.md).

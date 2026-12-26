@@ -8,8 +8,9 @@
     <Nullable>enable</Nullable>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>realtimestack</ToolCommandName>
-    <PackageId>Portfolio.Cli.realtime</PackageId>
-    <PackageVersion>0.1.0-local.3</PackageVersion>
+    <PackageId>RealtimeStack.Cli</PackageId>
+    <Description>Check gateway health, ticketed routes and subscription recovery with RealtimeStack.Client.</Description>
+    <PackageVersion>0.2.0</PackageVersion>
     <SelfContained>false</SelfContained>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RestoreAdditionalProjectSources Condition="'$(CliHostFeed)' != ''">$(CliHostFeed);$(RestoreAdditionalProjectSources)</RestoreAdditionalProjectSources>
