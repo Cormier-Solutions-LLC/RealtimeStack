@@ -1,4 +1,4 @@
-/*! @cormier-solutions-llc/ui-css 0.19.0 */
+/*! @cormier-solutions-llc/ui-css 0.21.0 */
 /* Generated from @cormier-solutions-llc/ui-tokens/tokens.json. Do not edit. */
 
 :root {
@@ -2010,6 +2010,18 @@ input[type="checkbox"]:disabled {
   color: var(--text);
   box-shadow: var(--shadow-lg);
 }
+.cui-dialog--wide {
+  width: min(860px, calc(100vw - var(--space-8)));
+}
+/* The title and buttons stay in view while a long body scrolls. */
+.cui-dialog[open]:not(.cui-dialog--inline),
+.cui-dialog__form {
+  display: flex;
+  flex-direction: column;
+}
+.cui-dialog__form {
+  min-height: 0;
+}
 .cui-dialog::backdrop {
   background: var(--bg-overlay);
 }
@@ -2023,7 +2035,13 @@ input[type="checkbox"]:disabled {
 .cui-dialog__title {
   font-size: var(--text-lg);
 }
+.cui-dialog__header,
+.cui-dialog__footer {
+  flex: none;
+}
 .cui-dialog__body {
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--space-4) var(--space-6);
   color: var(--text-muted);
 }
@@ -2362,6 +2380,59 @@ input[type="checkbox"]:disabled {
   display: grid;
   gap: var(--space-4);
   color: var(--text);
+}
+/* ── Wizard: a long form in a modal, one step at a time ──── */
+.cui-dialog__step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cui-dialog__step:not([hidden]) {
+  display: grid;
+  gap: var(--space-4);
+}
+.cui-dialog__footer > [hidden] {
+  display: none;
+}
+.cui-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: var(--text-sm);
+}
+.cui-steps__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  counter-increment: step;
+}
+.cui-steps__item::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+}
+.cui-steps__item[data-state="done"]::before {
+  content: "\2713";
+}
+.cui-steps__item[data-state="current"] {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.cui-steps__item[data-state="current"]::before {
+  border-color: var(--bg-accent);
+  background: var(--bg-accent);
+  color: var(--text-on-accent);
 }
 .cui-form-dialog__error {
   padding: var(--space-2) var(--space-3);
@@ -3752,6 +3823,13 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
   margin-inline-start: auto;
   color: var(--text-muted);
 }
+/* Larger than other small icon buttons, whatever size class the application's markup carries. */
+.cui-btn.cui-rail-toggle {
+  width: var(--control-h-lg);
+  min-height: var(--control-h-lg);
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
 
 /* Wide screens: more breathing room; record lists use .cui-content--wide. */
 @media (min-width: 1600px) {
@@ -3761,9 +3839,10 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
 }
 
 /*
- * Collapsed rail (laptops by default, or by choice): icons only. Hovering the
- * rail, or moving keyboard focus into it, expands it over the content without
- * moving the page, and it collapses again when the pointer leaves.
+ * Collapsed rail (laptops by default, or by choice): icons only, and it stays
+ * that way under the pointer, so the arrow visibly collapses the sidebar. The
+ * arrow opens it again. Keyboard focus on an entry, or the open account menu,
+ * expands it over the content without moving the page.
  */
 @media (min-width: 861px) {
   .cui-app[data-nav-collapsed="true"] {
@@ -3777,13 +3856,13 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
       box-shadow var(--duration-base) var(--ease-standard);
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:is(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"])) {
+    > .cui-sidebar:is(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"])) {
     width: var(--sidebar-width);
     padding-inline: var(--space-3);
     box-shadow: var(--shadow-lg);
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:is(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:is(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-sidebar__meta {
     margin-inline: calc(-1 * var(--space-3));
   }
@@ -3791,18 +3870,19 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
     margin-inline: calc(-1 * var(--space-2));
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     :is(.cui-sidebar__brand, .cui-nav__item, .cui-account-menu__trigger, .cui-sidebar__meta) {
     justify-content: center;
     padding-inline: 0;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-rail-toggle {
+    width: var(--control-h-md);
     margin-inline-start: 0;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     :is(
       .cui-sidebar__brand-text,
       .cui-nav__text,
@@ -3820,7 +3900,7 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
     white-space: nowrap;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-nav__label {
     height: 1px;
     margin: var(--space-2);
@@ -3831,18 +3911,18 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
     pointer-events: none;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-nav__label::after {
     display: none;
   }
   /* Counts stay visible on the rail as a small badge on the icon. */
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-nav__item {
     position: relative;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-nav__count {
     position: absolute;
     top: 2px;
@@ -3859,13 +3939,13 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
     text-align: center;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     :is(.cui-account, .cui-server-status) {
     justify-content: center;
     padding-inline: 0;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     :is(
       .cui-sidebar__extra,
       .cui-sidebar__footer > :not(.cui-rail-toggle, .cui-app-version, .cui-account, .cui-server-status)
@@ -4238,14 +4318,14 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
 }
 @media (min-width: 861px) {
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-task-tray {
     position: relative;
     justify-content: center;
     padding-inline: 0;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     :is(.cui-task-tray__text, .cui-task-tray__running) {
     position: absolute;
     width: 1px;
@@ -4255,7 +4335,7 @@ a.cui-sidebar__release:is(:hover, :focus-visible) {
     white-space: nowrap;
   }
   .cui-app[data-nav-collapsed="true"]
-    > .cui-sidebar:not(:hover, :has(:focus-visible), :has(.cui-account-menu[data-open="true"]))
+    > .cui-sidebar:not(:has(:focus-visible:not(.cui-rail-toggle)), :has(.cui-account-menu[data-open="true"]))
     .cui-task-tray__badge {
     position: absolute;
     top: 0;
