@@ -48,7 +48,7 @@ function renderSignedOut(message) {
   document.body.replaceChildren(h('main', { className: 'cui-auth', id: 'main' }, h('div', { className: 'cui-auth__card' },
     h('span', { className: 'cui-auth__brand' }, h('span', { className: 'cui-sidebar__mark', 'aria-hidden': 'true' }, 'RTS'), 'RealtimeStack'),
     h('h1', { className: 'cui-auth__title' }, 'Your account and registration'),
-    h('p', { className: 'cui-muted' }, 'Free and open source. Register this installation with your Universal Access Management account. Registration has no charges or resource limits.'),
+    h('p', { className: 'cui-muted' }, 'Open source. Register this installation with your Universal Access Management account.'),
     message && alert(message, 'warning'),
     login ? h('a', { className: 'cui-btn cui-btn--primary cui-btn--block', href: login.href }, 'Sign in with Universal Access Management')
       : alert('Account registration has not been configured for this installation.', 'info'),
