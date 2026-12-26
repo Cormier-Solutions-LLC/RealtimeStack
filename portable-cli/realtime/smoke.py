@@ -54,3 +54,18 @@ assert result["valid"]
 assert call("exchange", "publish.json")["preview"]
 for _ in range(2):
     assert call("exchange", "publish.json", "--apply")["delivered"]
+
+endpoint = "wss://realtime.example/realtimestack/ws"
+assert call("connect", endpoint)["consumesTicket"]
+call("connect", endpoint + "?ticket=synthetic", code=3)
+call("connect", "ws://127.0.0.1:1/realtimestack/ws", "--apply", code=3)
+
+for command in ("publish", "subscribe", "smoke", "reconnect"):
+    preview = call(command, endpoint, "topics/fixture")
+    assert preview["tickets"] == (2 if command == "reconnect" else 1)
+    assert preview["publishesMarker"] == (command in ("publish", "smoke"))
+    call(command, endpoint, "topics//bad", code=3)
+    call(command, "wss://user@realtime.example/ws", "topics/fixture", code=3)
+assert call("health", "https://realtime.example")["tickets"] == 0
+call("health", "http://realtime.example", code=3)
+call("health", "https://realtime.example/#fragment", code=3)

@@ -2,17 +2,26 @@ using RealtimeStack.Contracts;
 using System.Net;
 using System.Net.Sockets;
 
-internal static class Product
+internal static partial class Product
 {
     internal const string Id = "realtime";
     internal static readonly Command[] Commands =
     [
         new("inspect", "envelope.json", "Validate a captured client envelope at its recorded timestamp", ["publish.json"], false),
-        new("exchange", "envelope.json", "Send a test publish between two loopback clients through a temporary relay", ["publish.json"], true)
+        new("exchange", "envelope.json", "Send a test publish between two loopback clients through a temporary relay", ["publish.json"], true),
+        new("connect", "endpoint", "Check a gateway WebSocket handshake with an authorized connection ticket",
+            [Example], true),
+        new("health", "base-url", "Read gateway startup, liveness, readiness and drain state over HTTPS",
+            ["https://realtime.example"], true),
+        new("publish", "endpoint route", "Publish one synthetic marker and require acknowledgment", [Example, Topic], true),
+        new("subscribe", "endpoint route", "Check subscription and wait for one event without printing its contents", [Example, Topic], true),
+        new("smoke", "endpoint route", "Check subscription, publish acknowledgment and matching event", [Example, Topic], true),
+        new("reconnect", "endpoint route", "Observe one SDK reconnect with a fresh ticket and confirm subscription replay", [Example, Topic], true)
     ];
 
     internal static object Run(string command, string[] args)
     {
+        if (command is not ("inspect" or "exchange")) return GatewayAsync(command, args, Token).GetAwaiter().GetResult();
         var envelope = Read<MessageEnvelope>(args[0]);
         var valid = ProtocolValidator.Validate(envelope, envelope.Timestamp);
         Require(valid.IsValid && envelope.Timestamp != default, "Check version, route, timestamp, correlation id and payload.");
