@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "correlationId": "demo",
+  "route": "room",
+  "type": "publish",
+  "timestamp": "2026-01-01T00:00:00Z",
+  "payload": {
+    "sample": 1
+  }
+}
