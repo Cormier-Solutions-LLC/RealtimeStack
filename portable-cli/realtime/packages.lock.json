@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "Cormier.Common.CliHost": {
+        "type": "Direct",
+        "requested": "[1.0.0-local.2, 1.0.0-local.2]",
+        "resolved": "1.0.0-local.2",
+        "contentHash": "q9uQLRaDTO8FWaqaI4L9nOlZd2XKnZ9ZVyePIo8UxteIewJmbQTHLtqDbj9noid6xMCqXAFxJm8ZgROt+TA3cg=="
+      },
+      "realtimestack.contracts": {
+        "type": "Project"
+      }
+    }
+  }
+}
