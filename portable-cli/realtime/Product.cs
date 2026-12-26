@@ -1,3 +1,4 @@
+using RealtimeStack.Client;
 using RealtimeStack.Contracts;
 using System.Net;
 using System.Net.Sockets;
@@ -8,11 +9,14 @@ internal static class Product
     internal static readonly Command[] Commands =
     [
         new("inspect", "envelope.json", "Validate a captured client envelope at its recorded timestamp", ["publish.json"], false),
-        new("exchange", "envelope.json", "Send a test publish between two loopback clients through a temporary relay", ["publish.json"], true)
+        new("exchange", "envelope.json", "Send a test publish between two loopback clients through a temporary relay", ["publish.json"], true),
+        new("connect", "endpoint", "Check a gateway WebSocket handshake with an authorized connection ticket",
+            ["wss://realtime.example/realtimestack/ws"], true)
     ];
 
     internal static object Run(string command, string[] args)
     {
+        if (command == "connect") return ConnectAsync(args[0], Token).GetAwaiter().GetResult();
         var envelope = Read<MessageEnvelope>(args[0]);
         var valid = ProtocolValidator.Validate(envelope, envelope.Timestamp);
         Require(valid.IsValid && envelope.Timestamp != default, "Check version, route, timestamp, correlation id and payload.");
@@ -20,6 +24,44 @@ internal static class Product
         Require(envelope.Type == ProtocolMessageTypes.Publish, "Use a publish envelope.");
         if (!Apply) return new { preview = true, loopbackOnly = true, temporaryClients = 2 };
         return Exchange(envelope).GetAwaiter().GetResult();
+    }
+
+    sealed class TicketProvider(string ticket) : IRealtimeStackAuthenticationProvider
+    {
+        public Task<RealtimeStackAuthenticationMaterial> GetAuthenticationAsync(CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(new RealtimeStackAuthenticationMaterial(connectionTicket: ticket));
+        }
+    }
+
+    static async Task<object> ConnectAsync(string value, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var endpoint) || endpoint.Scheme != "wss" ||
+            endpoint.UserInfo.Length > 0 || endpoint.Fragment.Length > 0 || endpoint.Query.Length > 0)
+            throw new Problem("Use the trusted gateway wss endpoint without a ticket, query string or fragment.");
+
+        if (!Apply) return new { endpoint = endpoint.AbsoluteUri, preview = true, consumesTicket = true };
+        var ticket = Environment.GetEnvironmentVariable("REALTIMESTACK_TICKET");
+        if (string.IsNullOrWhiteSpace(ticket) || ticket.Length > 2048 || ticket.Any(char.IsWhiteSpace))
+            throw new Problem("Supply an authorized one-use connection ticket through REALTIMESTACK_TICKET.");
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        using var client = new RealtimeStackClient(new RealtimeStackClientOptions
+        {
+            Endpoint = endpoint, MaximumReconnectAttempts = 0
+        }, new TicketProvider(ticket));
+        Progress("checking gateway");
+        try
+        {
+            await client.ConnectAsync(deadline.Token);
+            await client.DisconnectAsync(deadline.Token);
+        }
+        catch (RealtimeStackClientException)
+        {
+            throw new Problem("Gateway rejected the connection or could not be reached. Confirm the endpoint and request a fresh ticket.");
+        }
+        return new { connected = true, disconnected = true };
     }
 
     static async Task<object> Exchange(MessageEnvelope message)

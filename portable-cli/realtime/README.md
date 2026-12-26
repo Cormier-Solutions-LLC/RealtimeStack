@@ -11,6 +11,14 @@ Try `python smoke.py` for a working assistant client and contract test.
 
 Uses RealtimeStack.Contracts and its validator. The exchange command starts two temporary TCP test clients with an ephemeral loopback relay. Only use synthetic messages. It does not host the authenticated WebSocket gateway, Redis, or any production listener. Timestamp validation uses capture time, so replay does not prove current freshness.
 
+Connect checks the configured gateway using RealtimeStack.Client. Preview the
+trusted wss endpoint and then use an already authorized single-use connection
+ticket supplied through REALTIMESTACK_TICKET. Apply consumes the ticket even
+though it does not publish or subscribe. The CLI does not mint tickets.
+
+    realtimestack connect wss://realtime.example/realtimestack/ws --json --non-interactive
+    realtimestack connect wss://realtime.example/realtimestack/ws --apply --json --non-interactive
+
 ## Process contract v1
 
 Native clients should spawn the executable with an argument array, never a shell.

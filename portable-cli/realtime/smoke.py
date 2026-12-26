@@ -54,3 +54,8 @@ assert result["valid"]
 assert call("exchange", "publish.json")["preview"]
 for _ in range(2):
     assert call("exchange", "publish.json", "--apply")["delivered"]
+
+endpoint = "wss://realtime.example/realtimestack/ws"
+assert call("connect", endpoint)["consumesTicket"]
+call("connect", endpoint + "?ticket=synthetic", code=3)
+call("connect", "ws://127.0.0.1:1/realtimestack/ws", "--apply", code=3)
