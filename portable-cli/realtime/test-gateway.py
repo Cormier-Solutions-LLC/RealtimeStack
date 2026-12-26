@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory() as raw:
                     "/CN=localhost", "-addext", "subjectAltName=DNS:localhost", "-keyout", key, "-out", cert],
                    check=True, capture_output=True, timeout=15)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(cert, key)
     with ThreadingHTTPServer(("127.0.0.1", 0), GatewayFixture) as server:
         server.socket = context.wrap_socket(server.socket, server_side=True)
@@ -57,8 +58,9 @@ with tempfile.TemporaryDirectory() as raw:
 
         def connect(credential, code):
             env = {**os.environ, "SSL_CERT_FILE": str(cert), "REALTIMESTACK_TICKET": credential}
-            command = [os.environ.get("DOTNET", "dotnet"), "bin/Release/net11.0/realtime.dll",
-                       "connect", origin, "--apply", "--json", "--non-interactive"]
+            entry = ([os.environ["CLI_TOOL"]] if "CLI_TOOL" in os.environ else
+                     [os.environ.get("DOTNET", "dotnet"), "bin/Release/net11.0/realtime.dll"])
+            command = [*entry, "connect", origin, "--apply", "--json", "--non-interactive"]
             result = subprocess.run(command, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=20)
             assert result.returncode == code, (result.returncode, result.stdout, result.stderr)
             assert credential.encode() not in result.stdout + result.stderr
