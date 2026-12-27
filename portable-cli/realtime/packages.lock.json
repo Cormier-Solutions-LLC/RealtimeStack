@@ -8,6 +8,24 @@
         "resolved": "1.0.0-local.2",
         "contentHash": "q9uQLRaDTO8FWaqaI4L9nOlZd2XKnZ9ZVyePIo8UxteIewJmbQTHLtqDbj9noid6xMCqXAFxJm8ZgROt+TA3cg=="
       },
+      "System.Text.Json": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "z6dXhGH77lAOQXKUUmYMlAWXsLAnORVqAMRzrQ8ZluLGw9wVar2UY54GIlvf+Bw8U0ZsjH0pAq1B+SPoguDHJg=="
+      },
+      "System.Threading.Channels": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "mZwXiPF9pQa5gzuqZQiJPlVHP5zull/EOMq8X746o1GcNYdtONDiv/lVSMvGZGFSXoa6iIpHvqNJX82rp30abA=="
+      },
+      "realtimestack.client": {
+        "type": "Project",
+        "dependencies": {
+          "RealtimeStack.Contracts": "[2.0.4, )",
+          "System.Text.Json": "[10.0.16, 11.0.0)",
+          "System.Threading.Channels": "[10.0.16, 11.0.0)"
+        }
+      },
       "realtimestack.contracts": {
         "type": "Project"
       }
