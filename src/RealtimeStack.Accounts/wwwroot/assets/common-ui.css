@@ -1,4 +1,4 @@
-/*! @cormier-solutions-llc/ui-css 0.21.0 */
+/*! @cormier-solutions-llc/ui-css 0.21.1 */
 /* Generated from @cormier-solutions-llc/ui-tokens/tokens.json. Do not edit. */
 
 :root {
@@ -426,7 +426,7 @@ button:disabled {
  * on the control, so an application can still size or place it.
  */
 :where(select:not([multiple], [size])) {
-  min-height: var(--control-h-md);
+  height: var(--control-h-md);
   max-width: 100%;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-control);
@@ -785,18 +785,9 @@ hr {
 
 .cui-btn-group {
   display: inline-flex;
-}
-.cui-btn-group > .cui-btn {
-  border-radius: 0;
-}
-.cui-btn-group > .cui-btn + .cui-btn {
-  margin-left: -1px;
-}
-.cui-btn-group > .cui-btn:first-child {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-.cui-btn-group > .cui-btn:last-child {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* ── Segmented control ───────────────────────────────────── */
@@ -874,6 +865,10 @@ hr {
     border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
 }
+.cui-input:where(:not([type="file"])),
+.cui-select:where(:not([multiple], [size])) {
+  height: var(--control-h-md);
+}
 .cui-textarea {
   min-height: calc(var(--control-h-md) * 2.5);
   padding: var(--space-2) var(--space-3);
@@ -930,29 +925,24 @@ hr {
 }
 .cui-input--sm {
   min-height: var(--control-h-sm);
+  height: var(--control-h-sm);
   font-size: var(--text-sm);
 }
 
 .cui-input-group {
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  gap: var(--space-2);
 }
-.cui-input-group > .cui-input {
-  border-radius: 0;
+.cui-input-group > :is(.cui-input, .cui-select) {
   flex: 1;
-}
-.cui-input-group > :first-child {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-.cui-input-group > :last-child {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-.cui-input-group > * + * {
-  margin-left: -1px;
+  min-width: 0;
 }
 .cui-addon {
   display: inline-flex;
   align-items: center;
+  min-height: var(--control-h-md);
+  border-radius: var(--radius-sm);
   padding: 0 var(--space-3);
   border: 1px solid var(--border-control);
   background: var(--bg-muted);
@@ -2893,6 +2883,7 @@ td .cui-json-view-host {
 }
 :is(.cui-toolbar, .cui-data-grid__header)
   :is([data-toolbar-kind], [data-toolbar-kind] *):is(select, input):not([type="checkbox"], [type="radio"]) {
+  height: var(--control-h-md);
   width: auto;
   max-width: 16rem;
 }
